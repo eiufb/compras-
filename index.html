@@ -64,10 +64,10 @@
             to { transform: scale(1) translateY(0); opacity: 1; }
         }
         .toast-enter {
-            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.36, 1) forwards;
         }
         .modal-panel {
-            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.36, 1) forwards;
         }
         input, select, textarea {
             user-select: text;
@@ -112,7 +112,7 @@
             <!-- MINI DASHBOARD DE RESUMEN -->
             <div class="grid grid-cols-3 gap-2 bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700/70 mb-2.5">
                 <div>
-                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Total Cotizado</span>
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Presup. / Cotizado</span>
                     <span id="stat-total" class="font-extrabold text-sm text-white">$0</span>
                 </div>
                 <div class="border-x border-slate-700/80 px-2.5">
@@ -125,15 +125,15 @@
                 </div>
             </div>
 
-            <!-- BUSCADOR, FILTRO DE RESPONSABLE Y ORDENAMIENTO -->
+            <!-- BUSCADOR, FILTRO DE ENCARGADO Y ORDENAMIENTO -->
             <div class="flex gap-1.5 mb-2">
                 <div class="relative flex-1 min-w-0">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="search-input" oninput="renderList()" placeholder="Buscar unidad, cédula, proveedor..." 
+                    <input type="text" id="search-input" oninput="renderList()" placeholder="Buscar emprendedor, cédula, unidad, proveedor..." 
                         class="w-full bg-slate-800/95 text-white placeholder-slate-400 text-xs rounded-xl pl-9 pr-3 py-2.5 border border-slate-700 focus:outline-none focus:border-emerald-500">
                 </div>
                 <div class="relative shrink-0">
-                    <select id="manager-filter-select" onchange="onHeaderManagerChange()" title="Filtrar por Responsable"
+                    <select id="manager-filter-select" onchange="onHeaderManagerChange()" title="Filtrar por Encargado"
                         class="bg-slate-800/95 border border-slate-700 rounded-xl pl-2.5 pr-7 py-2.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer">
                         <option value="JOSHUA">👤 JOSHUA</option>
                         <option value="ALL">👥 Todos</option>
@@ -176,14 +176,14 @@
         </div>
     </header>
 
-    <!-- CONTENEDOR PRINCIPAL DE TARJETAS -->
-    <main class="max-w-2xl mx-auto px-3 pt-4 space-y-3.5" id="cards-container"></main>
+    <!-- CONTENEDOR PRINCIPAL DE TARJETAS POR EMPRENDEDOR -->
+    <main class="max-w-2xl mx-auto px-3 pt-4 space-y-4" id="cards-container"></main>
 
-    <!-- BOTÓN FLOTANTE PARA NUEVA COMPRA -->
+    <!-- BOTÓN FLOTANTE PARA NUEVO EMPRENDEDOR -->
     <div class="fixed bottom-5 right-5 z-30">
         <button onclick="openItemModal()" class="bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold px-5 py-3.5 rounded-2xl fab-glow flex items-center gap-2 btn-press">
             <i data-lucide="plus" class="w-5 h-5 stroke-[2.75]"></i>
-            <span class="text-sm">Nueva Compra</span>
+            <span class="text-sm">Nuevo Emprendedor</span>
         </button>
     </div>
 
@@ -191,7 +191,32 @@
     <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-md flex flex-col items-center gap-2"></div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 0: CONFIRMACIÓN SEGURA DE BORRADO (1, SELECCIONADOS O TODOS)  -->
+    <!-- MODAL VISOR DE IMAGEN / DOCUMENTO DE COTIZACIÓN O REQUERIMIENTO       -->
+    <!-- ===================================================================== -->
+    <div id="image-viewer-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 hidden flex flex-col p-3 sm:p-6">
+        <div class="max-w-3xl w-full mx-auto flex items-center justify-between text-white pb-3 shrink-0">
+            <div class="min-w-0 pr-3">
+                <h3 id="viewer-title" class="font-bold text-sm truncate">Vista Previa de Cotización</h3>
+                <p id="viewer-subtitle" class="text-[11px] text-slate-400 truncate"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="viewer-external-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>Abrir en Drive</span>
+                </a>
+                <button onclick="closeModal('image-viewer-modal')" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-full text-slate-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        <div class="max-w-3xl w-full mx-auto flex-1 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden flex items-center justify-center relative">
+            <img id="viewer-img" src="" alt="Soporte" class="max-w-full max-h-[80vh] object-contain hidden">
+            <iframe id="viewer-iframe" src="" class="w-full h-full min-h-[75vh] hidden border-0 bg-white"></iframe>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 0: CONFIRMACIÓN SEGURA DE BORRADO                               -->
     <!-- ===================================================================== -->
     <div id="confirm-delete-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-200 modal-panel">
@@ -220,14 +245,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 1: EDITAR / COMPLETAR COMPRA Y SUBIR SOPORTES DEL TELÉFONO      -->
+    <!-- MODAL 1: EDITAR EMPRENDEDOR (EXACTAMENTE LOS 26 CAMPOS INDICADOS)     -->
     <!-- ===================================================================== -->
     <div id="item-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden modal-panel">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden modal-panel">
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
                 <div class="min-w-0 pr-2">
-                    <h2 id="modal-title" class="font-bold text-base truncate">Detalle de Compra y Soportes</h2>
-                    <p id="modal-subtitle" class="text-[11px] text-slate-400 truncate">Sube fotos/PDF desde tu teléfono para enviar sin errores</p>
+                    <h2 id="modal-title" class="font-bold text-base truncate">Ficha del Emprendedor</h2>
+                    <p id="modal-subtitle" class="text-[11px] text-slate-400 truncate">Campos oficiales del formato y soportes locales</p>
                 </div>
                 <button onclick="closeModal('item-modal')" class="p-1.5 bg-slate-800 rounded-full text-slate-300 hover:text-white shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -237,138 +262,206 @@
             <form id="item-form" onsubmit="saveItem(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
                 <input type="hidden" id="item-id">
 
-                <!-- SECCIÓN A: BÓVEDA DE ARCHIVOS EN TU TELÉFONO -->
+                <!-- BÓVEDA DE SOPORTES EN TU TELÉFONO PARA ENVIAR POR WHATSAPP -->
                 <div class="bg-slate-900 text-white p-3.5 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
                             <i data-lucide="camera" class="w-4 h-4"></i>
-                            1. Soportes Guardados en tu Teléfono
+                            Soportes Guardados en Teléfono (RUT, Retención, C.Banc, FE)
                         </span>
                         <span class="text-[10px] text-slate-400">Foto / PDF</span>
                     </div>
-
-                    <div class="grid grid-cols-1 gap-2" id="vault-upload-list"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="vault-upload-list"></div>
                 </div>
 
-                <!-- SECCIÓN B: DATOS DE COTIZACIÓN Y VALOR (PARA RETENCIÓN) -->
-                <div class="bg-emerald-50/80 border border-emerald-200 p-3.5 rounded-2xl space-y-3">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">2. Valor y Estado del Flujo</p>
-                        <span id="item-budget-badge" class="hidden text-[10px] font-bold bg-white text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md"></span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
+                <!-- BLOQUE 1: CONTROL Y DATOS DEL EMPRENDEDOR -->
+                <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl space-y-3">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Datos Generales del Emprendedor</p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Valor Cotización ($ COP) *</label>
-                            <input type="number" id="item-price" required min="0" step="any" placeholder="Ej: 850000"
-                                class="w-full px-3 py-2.5 bg-white border border-emerald-300 rounded-xl font-extrabold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">ENCARGADO</label>
+                            <input type="text" id="f-encargado" placeholder="JOSHUA"
+                                class="w-full px-3 py-2 bg-amber-50 border border-amber-300 rounded-xl text-xs font-bold uppercase text-amber-950">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Estado Actual</label>
-                            <select id="item-status" class="w-full px-2.5 py-2.5 bg-white border border-emerald-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                                <option value="1">1. Por revisar Cotización</option>
-                                <option value="2">2. Enviado a Contadora (RUT+Val)</option>
-                                <option value="3">3. Enviado a Pagos (Ret+C.Banc)</option>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">FILTRO LIDERES</label>
+                            <input type="text" id="f-filtroLideres" placeholder="Filtro líderes"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Estado Flujo Pago</label>
+                            <select id="item-status" class="w-full px-2.5 py-2 bg-white border border-emerald-300 rounded-xl font-bold text-xs">
+                                <option value="1">1. Revisando Cotización</option>
+                                <option value="2">2. Enviado a Contadora</option>
+                                <option value="3">3. Enviado a Pagos</option>
                                 <option value="4">4. Pagado / Comp. Enviado</option>
-                                <option value="5">5. Cerrado con Factura (FE)</option>
+                                <option value="5">5. Cerrado con FE</option>
                             </select>
                         </div>
                     </div>
+
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Insumos / Equipos solicitados *</label>
-                        <textarea id="item-product" rows="2" required placeholder="Ej: Toldo Plegable 2x3 Azul..."
-                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl font-medium text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre completo:</label>
+                        <input type="text" id="f-nombreCompleto" required placeholder="Nombre completo del emprendedor"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Tipo de documento:</label>
+                            <input type="text" id="f-tipoDocumento" placeholder="CC / CE / PPT"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Número de documento:</label>
+                            <input type="text" id="f-numeroDocumento" placeholder="Número"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Teléfono de contacto:</label>
+                            <input type="tel" id="f-telefonoContacto" placeholder="Teléfono"
+                                class="w-full px-3 py-2 bg-teal-50/70 border border-teal-300 rounded-xl text-xs font-semibold">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre de la unidad productiva:</label>
+                            <input type="text" id="f-unidadProductiva" placeholder="Unidad productiva"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Actividad económica:</label>
+                            <input type="text" id="f-actividadEconomica" placeholder="Actividad económica"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Comuna</label>
+                            <input type="text" id="f-comuna" placeholder="Comuna"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Grupo</label>
+                            <input type="text" id="f-grupo" placeholder="Grupo"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">NÚMERO TOTAL DE COTIZACIONES</label>
+                            <input type="text" id="f-totalCotizaciones" placeholder="Ej: 2"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-center">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">PRESUPUESTO ASIGNADO</label>
+                            <input type="number" id="f-presupuestoAsignado" min="0" step="any" placeholder="0"
+                                class="w-full px-3 py-2 bg-emerald-50 border border-emerald-300 rounded-xl text-xs font-extrabold text-emerald-950">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Cargue aquí el Requerimiento de inversión, imagen clara y legible (Link Drive)</label>
+                        <input type="text" id="f-requerimientoInversion" placeholder="https://drive.google.com/..."
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">OBSERVACIONES</label>
+                        <textarea id="f-observaciones" rows="2" placeholder="Observaciones del registro..."
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs"></textarea>
                     </div>
                 </div>
 
-                <!-- SECCIÓN C: BENEFICIARIO Y UNIDAD PRODUCTIVA -->
-                <div class="border-t border-slate-200 pt-3 space-y-3">
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">3. Emprendedor y Unidad Productiva</p>
-                    <div class="grid grid-cols-2 gap-2.5">
+                <!-- BLOQUE 2: COTIZACIÓN 1 -->
+                <div class="bg-emerald-50/70 border border-emerald-200 p-3.5 rounded-2xl space-y-2.5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">2. Cotización 1</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Emprendedor / Beneficiario</label>
-                            <input type="text" id="item-beneficiary" placeholder="Nombre completo"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Cédula / NIT</label>
-                            <input type="text" id="item-docNumber" placeholder="Número de documento"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Emprendedor</label>
-                            <input type="tel" id="item-benPhone" placeholder="Ej: 3151234567"
-                                class="w-full px-3 py-2 bg-teal-50/60 border border-teal-300 rounded-xl text-xs font-semibold text-teal-950">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Cotización 1 (Link imagen/PDF Drive):</label>
+                            <input type="text" id="f-cot1Link" placeholder="https://drive.google.com/..."
+                                class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-mono">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Responsable Asignado</label>
-                            <input type="text" id="item-manager" placeholder="JOSHUA"
-                                class="w-full px-3 py-2 bg-amber-50/70 border border-amber-300 rounded-xl text-xs font-bold uppercase text-amber-950">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2.5">
-                        <div class="col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Unidad Productiva</label>
-                            <input type="text" id="item-unit" placeholder="Nombre de la unidad"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Comuna / Grupo</label>
-                            <input type="text" id="item-zone" placeholder="Comuna - Grupo"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECCIÓN D: PROVEEDOR, UBICACIÓN EN MAPA Y CONTACTO -->
-                <div class="border-t border-slate-200 pt-3 space-y-3">
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">4. Lugar de Compra / Proveedor</p>
-                    <div class="grid grid-cols-3 gap-2.5">
-                        <div class="col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Proveedor (Cotización) *</label>
-                            <input type="text" id="item-supplier" required placeholder="Nombre del proveedor o almacén"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Orden Ruta #</label>
-                            <input type="number" id="item-route" min="1" value="1"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-center">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Proveedor (Cotización 1)</label>
+                            <input type="text" id="f-cot1Proveedor" placeholder="Nombre del proveedor"
+                                class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-semibold">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Dirección o Link Google Maps</label>
-                        <input type="text" id="item-address" placeholder="Dirección o enlace de Google Maps"
-                            class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Descripción de la cotización 1 (Insumos/equipos, códigos, referencias y cantidades)</label>
+                        <textarea id="f-cot1Desc" rows="2" placeholder="Insumos, códigos, referencias y cantidades..."
+                            class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs"></textarea>
                     </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Asesor Proveedor</label>
-                            <input type="text" id="item-contact" placeholder="Nombre vendedor"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Proveedor</label>
-                            <input type="tel" id="item-phone" placeholder="Ej: 3104567890"
-                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
-                        </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Requisitos de cumplimiento del proveedor (Cotización 1)</label>
+                        <input type="text" id="f-cot1Requisitos" placeholder="Requisitos de cumplimiento..."
+                            class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs">
                     </div>
                 </div>
 
-                <!-- Notas -->
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Notas / Referencia Cotización / Cuenta Bancaria</label>
-                    <textarea id="item-notes" rows="2" placeholder="Referencia de cotización, retención, cuenta..."
-                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs"></textarea>
+                <!-- BLOQUE 3: COTIZACIÓN 2 -->
+                <div class="bg-blue-50/60 border border-blue-200 p-3.5 rounded-2xl space-y-2.5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-blue-900">3. Cotización 2</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Cotización 2 (Link imagen/PDF Drive)</label>
+                            <input type="text" id="f-cot2Link" placeholder="https://drive.google.com/..."
+                                class="w-full px-3 py-2 bg-white border border-blue-300 rounded-xl text-xs font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Proveedor (Cotización 2)</label>
+                            <input type="text" id="f-cot2Proveedor" placeholder="Nombre del proveedor"
+                                class="w-full px-3 py-2 bg-white border border-blue-300 rounded-xl text-xs font-semibold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Descripción de cotización 2 (Insumos/equipos, códigos, referencias y cantidades)</label>
+                        <textarea id="f-cot2Desc" rows="2" placeholder="Insumos, códigos, referencias y cantidades..."
+                            class="w-full px-3 py-2 bg-white border border-blue-300 rounded-xl text-xs"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Requisitos de cumplimiento cotización 2</label>
+                        <input type="text" id="f-cot2Requisitos" placeholder="Requisitos de cumplimiento..."
+                            class="w-full px-3 py-2 bg-white border border-blue-300 rounded-xl text-xs">
+                    </div>
+                </div>
+
+                <!-- BLOQUE 4: OTRAS COTIZACIONES -->
+                <div class="bg-purple-50/60 border border-purple-200 p-3.5 rounded-2xl space-y-2.5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">4. Otras Cotizaciones</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Otras cotizaciones (Link imagen/PDF Drive)</label>
+                            <input type="text" id="f-cot3Link" placeholder="https://drive.google.com/..."
+                                class="w-full px-3 py-2 bg-white border border-purple-300 rounded-xl text-xs font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Proveedores (Otras cotizaciones)</label>
+                            <input type="text" id="f-cot3Proveedor" placeholder="Nombre de los proveedores"
+                                class="w-full px-3 py-2 bg-white border border-purple-300 rounded-xl text-xs font-semibold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Descripción de otras cotizaciones (Insumos/equipos, códigos, referencias y cantidades)</label>
+                        <textarea id="f-cot3Desc" rows="2" placeholder="Insumos, códigos, referencias y cantidades..."
+                            class="w-full px-3 py-2 bg-white border border-purple-300 rounded-xl text-xs"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Requisitos de cumplimiento (Otras cotizaciones)</label>
+                        <input type="text" id="f-cot3Requisitos" placeholder="Requisitos de cumplimiento..."
+                            class="w-full px-3 py-2 bg-white border border-purple-300 rounded-xl text-xs">
+                    </div>
                 </div>
 
                 <!-- Botones Guardar / Eliminar -->
                 <div class="pt-2 flex gap-2">
-                    <button type="button" id="btn-delete-item" onclick="deleteCurrentItem()" class="hidden px-4 py-3.5 bg-rose-100 text-rose-700 font-bold rounded-xl btn-press" title="Eliminar registro">
+                    <button type="button" id="btn-delete-item" onclick="deleteCurrentItem()" class="hidden px-4 py-3.5 bg-rose-100 text-rose-700 font-bold rounded-xl btn-press" title="Eliminar emprendedor">
                         <i data-lucide="trash-2" class="w-5 h-5"></i>
                     </button>
                     <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg btn-press">
-                        Guardar Cambios
+                        Guardar Ficha del Emprendedor
                     </button>
                 </div>
             </form>
@@ -383,7 +476,7 @@
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
                 <h2 class="font-bold text-base flex items-center gap-2">
                     <i data-lucide="settings" class="w-5 h-5 text-emerald-400"></i>
-                    Contactos, Responsable y Respaldo
+                    Contactos, Encargado y Respaldo
                 </h2>
                 <button onclick="closeModal('config-modal')" class="p-1.5 bg-slate-800 rounded-full text-slate-300">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -391,7 +484,7 @@
             </div>
             <div class="p-5 overflow-y-auto space-y-4 text-sm">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Contadora (RUT + Valor Cotización → Retención)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Contadora (RUT + Cotización → Retención)</label>
                     <input type="tel" id="cfg-accountant" value="+57 317 7757687"
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900">
                 </div>
@@ -401,10 +494,10 @@
                         class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Responsable Predeterminado (Columna ENCARGADO)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Encargado Predeterminado (Columna ENCARGADO)</label>
                     <input type="text" id="cfg-manager" value="JOSHUA"
                         class="w-full px-3.5 py-2.5 bg-amber-50/70 border border-amber-300 rounded-xl font-bold text-slate-900 uppercase">
-                    <p class="text-[11px] text-slate-500 mt-1">Escribe <b>JOSHUA</b> para filtrar solo tus asignaciones (incluye <i>JOSHUA Y MEL</i>) o deja vacío para cargar todas.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Escribe <b>JOSHUA</b> para filtrar tus asignaciones o deja vacío para cargar todas.</p>
                 </div>
 
                 <!-- Respaldo y Exportación -->
@@ -423,7 +516,7 @@
                     </div>
                     <button type="button" onclick="exportReportCSV()" class="w-full py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 btn-press">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
-                        <span>Descargar Reporte CSV para Contabilidad</span>
+                        <span>Descargar CSV con las 26 Columnas Exactas</span>
                     </button>
                 </div>
 
@@ -435,7 +528,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: CONECTAR GOOGLE SHEET DEL PROYECTO (LECTURA DIRECTA O SCRIPT)-->
+    <!-- MODAL 3: CONECTAR GOOGLE SHEET DEL PROYECTO                           -->
     <!-- ===================================================================== -->
     <div id="excel-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col modal-panel">
@@ -459,7 +552,7 @@
             </div>
 
             <div class="p-5 overflow-y-auto space-y-4 text-sm">
-                <!-- PESTAÑA 1: CONEXIÓN DIRECTA POR LINK DE LECTURA O APPS SCRIPT -->
+                <!-- PESTAÑA 1: CONEXIÓN DIRECTA POR LINK DE LECTURA -->
                 <div id="tab-content-gsheets" class="space-y-4">
                     <div class="bg-emerald-50/90 border border-emerald-200 p-3.5 rounded-2xl space-y-2.5">
                         <div class="flex items-center justify-between">
@@ -467,14 +560,14 @@
                                 <i data-lucide="link" class="w-4 h-4 text-emerald-600"></i>
                                 Conexión Directa con Enlace de Solo Lectura
                             </h3>
-                            <span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Sin permisos de edición</span>
+                            <span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">26 Columnas</span>
                         </div>
                         <p class="text-[11px] text-emerald-900 leading-relaxed">
-                            Ya está vinculado el enlace del formulario <b>Comuna 15 - 2026</b>. La app lee automáticamente la pestaña <b>Respuestas de formulario 1</b> y filtra por responsable:
+                            Lee directamente las 26 columnas no ocultas por emprendedor desde la pestaña <b>Respuestas de formulario 1</b> y muestra la vista previa de cada imagen/cotización:
                         </p>
                         <div class="space-y-2">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Enlace del Google Sheet (Lectura) o Web App</label>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Enlace del Google Sheet (Lectura)</label>
                                 <input type="url" id="cfg-script-url" placeholder="https://docs.google.com/spreadsheets/d/.../edit?usp=sharing"
                                     class="w-full px-3 py-2.5 bg-white border border-emerald-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
@@ -485,7 +578,7 @@
                                         class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Filtrar Responsable</label>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Filtrar Encargado</label>
                                     <input type="text" id="cfg-modal-manager" value="JOSHUA"
                                         class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-extrabold uppercase text-amber-900">
                                 </div>
@@ -501,119 +594,13 @@
                             </button>
                         </div>
                     </div>
-
-                    <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
-                        <summary class="text-xs font-bold text-slate-700 cursor-pointer flex items-center justify-between">
-                            <span>Opcional: Código Apps Script (si creas copia propia en Drive)</span>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
-                        </summary>
-                        <div class="mt-3 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] text-slate-500">Para sincronización en la nube desde tu propio Drive</span>
-                                <button onclick="copyAppsScriptCode()" class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-bold rounded-lg flex items-center gap-1 btn-press">
-                                    <i data-lucide="copy" class="w-3 h-3"></i>
-                                    Copiar
-                                </button>
-                            </div>
-                            <pre id="apps-script-code" class="text-[10px] font-mono text-slate-300 overflow-x-auto bg-slate-950 p-2.5 rounded-xl max-h-40 leading-relaxed">function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var mainSheet = ss.getSheetByName('Respuestas de formulario 1') || ss.getSheets()[0];
-  var rows = mainSheet.getDataRange().getValues();
-  var headers = rows[0].map(function(h) { return String(h).trim().toLowerCase(); });
-
-  function findCol(keywords) {
-    for (var c = 0; c &lt; headers.length; c++) {
-      for (var k = 0; k &lt; keywords.length; k++) {
-        if (headers[c].indexOf(keywords[k]) !== -1) return c;
-      }
-    }
-    return -1;
-  }
-
-  var colEncargado = findCol(['encargado']);
-  var colNombre = findCol(['nombre completo']);
-  var colDoc = findCol(['número de documento', 'numero de documento']);
-  var colUnidad = findCol(['unidad productiva']);
-  var colTel = findCol(['teléfono', 'telefono']);
-  var colComuna = findCol(['comuna']);
-  var colGrupo = findCol(['grupo']);
-  var colPresupuesto = findCol(['presupuesto asignado']);
-  var colReq = findCol(['requerimiento de inversión', 'requerimiento']);
-
-  var colCot1 = findCol(['cotización 1', 'cotizacion 1']);
-  var colDesc1 = findCol(['descripción de la cotización 1', 'descripcion de la cotizacion 1']);
-  var colProv1 = colCot1 !== -1 ? colCot1 + 2 : -1;
-
-  var colCot2 = findCol(['cotización 2', 'cotizacion 2']);
-  var colDesc2 = findCol(['descripción de cotización 2', 'descripcion de cotizacion 2']);
-  var colProv2 = colCot2 !== -1 ? colCot2 + 2 : -1;
-
-  var colCot3 = findCol(['otras cotizaciones']);
-  var colDesc3 = findCol(['descripción de otras', 'descripcion de otras']);
-  var colProv3 = colCot3 !== -1 ? colCot3 + 2 : -1;
-
-  var items = [];
-  var managerFilter = (e && e.parameter && e.parameter.manager) ? e.parameter.manager.toUpperCase() : 'JOSHUA';
-
-  for (var i = 1; i &lt; rows.length; i++) {
-    var r = rows[i];
-    var encargado = colEncargado !== -1 ? String(r[colEncargado]).trim().toUpperCase() : '';
-    if (managerFilter && managerFilter !== 'ALL' && encargado.indexOf(managerFilter) === -1) continue;
-
-    var beneficiary = colNombre !== -1 ? String(r[colNombre]).trim() : '';
-    var docNum = colDoc !== -1 ? String(r[colDoc]).trim() : '';
-    var unit = colUnidad !== -1 ? String(r[colUnidad]).trim() : '';
-    var benPhone = colTel !== -1 ? String(r[colTel]).trim() : '';
-    var zone = (colComuna !== -1 ? String(r[colComuna]).trim() : '') + (colGrupo !== -1 && r[colGrupo] ? ' - ' + String(r[colGrupo]).trim() : '');
-    var budget = colPresupuesto !== -1 ? Number(String(r[colPresupuesto]).replace(/[^\d.]/g, '')) || 0 : 0;
-    var reqLink = colReq !== -1 ? String(r[colReq]).trim() : '';
-
-    var quotes = [
-      { idx: 1, link: colCot1 !== -1 ? String(r[colCot1]).trim() : '', desc: colDesc1 !== -1 ? String(r[colDesc1]).trim() : '', prov: colProv1 !== -1 ? String(r[colProv1]).trim() : '' },
-      { idx: 2, link: colCot2 !== -1 ? String(r[colCot2]).trim() : '', desc: colDesc2 !== -1 ? String(r[colDesc2]).trim() : '', prov: colProv2 !== -1 ? String(r[colProv2]).trim() : '' },
-      { idx: 3, link: colCot3 !== -1 ? String(r[colCot3]).trim() : '', desc: colDesc3 !== -1 ? String(r[colDesc3]).trim() : '', prov: colProv3 !== -1 ? String(r[colProv3]).trim() : '' }
-    ];
-
-    quotes.forEach(function(q) {
-      if (!q.link && !q.desc && !q.prov) return;
-      var itemId = 'sheet-' + (i + 1) + '-cot-' + q.idx;
-      items.push({
-        id: itemId,
-        manager: encargado || managerFilter || 'JOSHUA',
-        routeOrder: items.length + 1,
-        beneficiary: beneficiary,
-        docNumber: docNum,
-        unit: unit,
-        benPhone: benPhone,
-        zone: zone,
-        budget: budget,
-        product: q.desc || ('Cotización ' + q.idx),
-        supplier: q.prov || 'Proveedor por definir',
-        price: 0,
-        status: 1,
-        address: q.prov || '',
-        contact: '',
-        phone: '',
-        reqLink: reqLink,
-        quoteLink: q.link,
-        notes: '',
-        docs: { rut: false, quote: !!q.link, retention: false, bank: false, receipt: false, invoice: false }
-      });
-    });
-  }
-
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', items: items }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-                        </div>
-                    </details>
                 </div>
 
                 <!-- PESTAÑA 2: PEGAR FILAS DIRECTO DEL EXCEL -->
                 <div id="tab-content-paste" class="hidden space-y-4">
                     <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl space-y-3">
-                        <h3 class="font-bold text-slate-900 text-xs">Pega una o varias filas copiadas directo de tu Excel</h3>
-                        <p class="text-[11px] text-slate-600">Detecta automáticamente Encargado, Beneficiario, Unidad, Comuna, Presupuesto, Links de Drive, Cotización 1, Cotización 2, Otras Cotizaciones y Proveedores:</p>
+                        <h3 class="font-bold text-slate-900 text-xs">Pega las filas copiadas de tu Excel (26 columnas visibles)</h3>
+                        <p class="text-[11px] text-slate-600">Mapea exactamente los 26 campos por emprendedor (Encargado, Observaciones, Nombre completo, Tipo y Número de documento, Filtro Líderes, Unidad productiva, Teléfono, Actividad económica, Comuna, Grupo, Total cotizaciones, Presupuesto asignado, Requerimiento de inversión, y Cotizaciones 1, 2 y Otras con descripción, proveedor y requisitos):</p>
                         
                         <textarea id="paste-excel-area" rows="5" placeholder="Copia las filas de tu Excel (Ctrl+C) y pégalas aquí (Ctrl+V)..."
                             class="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:border-emerald-500"></textarea>
@@ -634,7 +621,7 @@
 
     <script>
         // =========================================================================
-        // ESTADOS DEL FLUJO DE COMPRA (RUT/COT -> CONTADORA -> PAGOS -> FE)
+        // ESTADOS DEL FLUJO DE COMPRA
         // =========================================================================
         const STATUS_CONFIG = {
             1: {
@@ -648,7 +635,7 @@
             2: {
                 id: 2,
                 short: "Contadora",
-                label: "2. En Contadora (RUT + Valor → Retención)",
+                label: "2. En Contadora (RUT + Cotiz. → Retención)",
                 badgeBg: "bg-blue-100 text-blue-800 border-blue-300",
                 cardBorder: "border-l-blue-500",
                 nextAction: "Pasar a Pagos →"
@@ -776,9 +763,7 @@
                 try {
                     const tx = dbInstance.transaction("files", "readwrite");
                     const store = tx.objectStore("files");
-                    DOC_TYPES.forEach(d => {
-                        store.delete(`${itemId}_${d.key}`);
-                    });
+                    DOC_TYPES.forEach(d => store.delete(`${itemId}_${d.key}`));
                     tx.oncomplete = () => resolve(true);
                     tx.onerror = () => resolve(false);
                 } catch (err) {
@@ -803,6 +788,110 @@
         }
 
         // =========================================================================
+        // CONVERSIÓN DE ENLACES DE GOOGLE DRIVE A IMAGEN EMBEDIDA / PREVIEW
+        // =========================================================================
+        function extractDriveFileId(url) {
+            if (!url) return null;
+            const s = String(url).trim();
+            const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (m1) return m1[1];
+            const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (m2) return m2[1];
+            const m3 = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (m3) return m3[1];
+            return null;
+        }
+
+        function getDriveThumbnailUrl(url, size = "w800") {
+            const id = extractDriveFileId(url);
+            if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=${size}`;
+            if (/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(String(url))) return url;
+            return null;
+        }
+
+        function getDrivePreviewIframeUrl(url) {
+            const id = extractDriveFileId(url);
+            if (id) return `https://drive.google.com/file/d/${id}/preview`;
+            return url;
+        }
+
+        function openImageViewer(url, title = "Soporte", subtitle = "") {
+            if (!url) return;
+            const modal = document.getElementById("image-viewer-modal");
+            const img = document.getElementById("viewer-img");
+            const iframe = document.getElementById("viewer-iframe");
+            const extLink = document.getElementById("viewer-external-link");
+
+            document.getElementById("viewer-title").textContent = title;
+            document.getElementById("viewer-subtitle").textContent = subtitle;
+            extLink.href = url;
+
+            const thumbUrl = getDriveThumbnailUrl(url, "w1600");
+            const iframeUrl = getDrivePreviewIframeUrl(url);
+
+            img.classList.add("hidden");
+            iframe.classList.add("hidden");
+            img.src = "";
+            iframe.src = "";
+
+            if (thumbUrl) {
+                img.onload = () => {
+                    img.classList.remove("hidden");
+                    iframe.classList.add("hidden");
+                };
+                img.onerror = () => {
+                    img.classList.add("hidden");
+                    iframe.src = iframeUrl;
+                    iframe.classList.remove("hidden");
+                };
+                img.src = thumbUrl;
+            } else {
+                iframe.src = iframeUrl;
+                iframe.classList.remove("hidden");
+            }
+
+            modal.classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function renderDriveMediaCard(url, label, sublabel = "") {
+            if (!url) return "";
+            const thumbUrl = getDriveThumbnailUrl(url, "w600");
+            const safeUrl = url.replace(/'/g, "\\'");
+            const safeLabel = label.replace(/'/g, "\\'");
+            const safeSub = sublabel.replace(/'/g, "\\'");
+
+            return `
+                <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer"
+                     onclick="openImageViewer('${safeUrl}', '${safeLabel}', '${safeSub}')">
+                    ${thumbUrl ? `
+                    <div class="relative w-full h-36 bg-slate-900/5 flex items-center justify-center overflow-hidden">
+                        <img src="${thumbUrl}" alt="${label}" loading="lazy"
+                             onerror="this.parentElement.innerHTML='<div class=\\'p-4 text-center text-xs font-bold text-blue-700 flex flex-col items-center gap-1\\'><span>📄 Ver documento en Drive</span><span class=\\'text-[10px] text-slate-500 font-normal\\'>Toca para abrir vista previa</span></div>'"
+                             class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent flex items-end justify-between p-2.5">
+                            <span class="text-[11px] font-bold text-white flex items-center gap-1">
+                                <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>Ampliar ${label}</span>
+                            </span>
+                            <a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
+                               class="px-2 py-0.5 bg-white/90 hover:bg-white text-slate-900 rounded text-[10px] font-extrabold">
+                                Drive ↗
+                            </a>
+                        </div>
+                    </div>` : `
+                    <div class="p-2.5 flex items-center justify-between bg-blue-50 hover:bg-blue-100 text-blue-800">
+                        <span class="text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            <span>Ver ${label}</span>
+                        </span>
+                        <span class="text-[10px] font-extrabold underline">Abrir ↗</span>
+                    </div>`}
+                </div>
+            `;
+        }
+
+        // =========================================================================
         // INICIALIZACIÓN
         // =========================================================================
         window.onload = async function () {
@@ -820,9 +909,9 @@
         };
 
         function loadData() {
-            const savedItems = localStorage.getItem("compras_calle_items_v2");
-            const savedDeleted = localStorage.getItem("compras_calle_deleted_v2");
-            const savedConfig = localStorage.getItem("compras_calle_config_v2");
+            const savedItems = localStorage.getItem("compras_calle_items_v3");
+            const savedDeleted = localStorage.getItem("compras_calle_deleted_v3");
+            const savedConfig = localStorage.getItem("compras_calle_config_v3");
 
             if (savedItems) {
                 try {
@@ -857,20 +946,17 @@
                 }
             } else {
                 config = { ...DEFAULT_CONFIG };
-                localStorage.setItem("compras_calle_config_v2", JSON.stringify(config));
+                localStorage.setItem("compras_calle_config_v3", JSON.stringify(config));
             }
 
             activeManagerFilter = (config.managerName || "JOSHUA").toUpperCase();
         }
 
-        function saveToStorage(pushCloud = true) {
-            localStorage.setItem("compras_calle_items_v2", JSON.stringify(items));
-            localStorage.setItem("compras_calle_deleted_v2", JSON.stringify([...deletedIds]));
+        function saveToStorage() {
+            localStorage.setItem("compras_calle_items_v3", JSON.stringify(items));
+            localStorage.setItem("compras_calle_deleted_v3", JSON.stringify([...deletedIds]));
             populateManagerDropdown();
             updateDashboard();
-            if (pushCloud && config.scriptUrl && !extractGoogleSheetId(config.scriptUrl)) {
-                pushToGoogleSheet();
-            }
         }
 
         function updateSyncButtonVisibility() {
@@ -878,7 +964,7 @@
             const pill = document.getElementById("sync-status-pill");
             if (config.scriptUrl) {
                 btn.classList.remove("hidden");
-                pill.textContent = extractGoogleSheetId(config.scriptUrl) ? "Sheet Lectura" : "Web App";
+                pill.textContent = "Sheet Lectura";
                 pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
             } else {
                 btn.classList.add("hidden");
@@ -895,8 +981,8 @@
                 managersSet.add(config.managerName.toUpperCase());
             }
             items.forEach(it => {
-                if (it.manager && it.manager.trim()) {
-                    managersSet.add(it.manager.trim().toUpperCase());
+                if (it.encargado && it.encargado.trim()) {
+                    managersSet.add(it.encargado.trim().toUpperCase());
                 }
             });
 
@@ -916,7 +1002,7 @@
         }
 
         // =========================================================================
-        // LECTURA DIRECTA DESDE GOOGLE SHEETS (SOLO LECTURA VIA GVIZ JSONP)
+        // LECTURA DIRECTA DESDE GOOGLE SHEETS (SOLO LOS 26 CAMPOS INDICADOS)
         // =========================================================================
         function extractGoogleSheetId(url) {
             if (!url) return null;
@@ -980,7 +1066,6 @@
             const cols = (table.cols || []).map(c => String(c.label || "").trim());
             const rows = table.rows || [];
 
-            // Detectar si los encabezados vinieron en cols[].label o en la primera fila de datos
             let headerRowIndex = -1;
             let headers = cols.map(h => h.toLowerCase());
             if (!headers.some(h => h.includes("encargado") || h.includes("nombre completo"))) {
@@ -1003,28 +1088,39 @@
                 return -1;
             };
 
+            // Mapeo exacto de las 26 columnas indicadas
             const colEncargado = findCol(["encargado"]);
             const colObservaciones = findCol(["observaciones"]);
             const colNombre = findCol(["nombre completo"]);
-            const colDoc = findCol(["número de documento", "numero de documento"]);
-            const colUnidad = findCol(["unidad productiva"]);
-            const colTel = findCol(["teléfono", "telefono"]);
+            const colTipoDoc = findCol(["tipo de documento"]);
+            const colNumDoc = findCol(["número de documento", "numero de documento"]);
+            const colFiltroLideres = findCol(["filtro lideres", "filtro líderes"]);
+            const colUnidad = findCol(["nombre de la unidad productiva", "unidad productiva"]);
+            const colTelefono = findCol(["teléfono de contacto", "telefono de contacto", "teléfono", "telefono"]);
+            const colActividad = findCol(["actividad económica", "actividad economica"]);
             const colComuna = findCol(["comuna"]);
             const colGrupo = findCol(["grupo"]);
+            const colTotalCot = findCol(["número total de cotizaciones", "numero total de cotizaciones"]);
             const colPresupuesto = findCol(["presupuesto asignado"]);
-            const colReq = findCol(["requerimiento de inversión", "requerimiento"]);
+            const colReq = findCol(["requerimiento de inversión", "requerimiento de inversion", "requerimiento"]);
 
+            // Bloque Cotización 1 (4 columnas)
             const colCot1 = findCol(["cotización 1", "cotizacion 1"]);
             const colDesc1 = findCol(["descripción de la cotización 1", "descripcion de la cotizacion 1"]);
             const colProv1 = colCot1 !== -1 ? findCol(["proveedor"], colCot1) : -1;
+            const colReqProv1 = colProv1 !== -1 ? findCol(["requisitos de cumplimiento"], colProv1) : -1;
 
+            // Bloque Cotización 2 (4 columnas)
             const colCot2 = findCol(["cotización 2", "cotizacion 2"]);
             const colDesc2 = findCol(["descripción de cotización 2", "descripcion de cotizacion 2", "descripción de la cotización 2"]);
             const colProv2 = colCot2 !== -1 ? findCol(["proveedor"], colCot2) : -1;
+            const colReqProv2 = colProv2 !== -1 ? findCol(["requisitos de cumplimiento"], colProv2) : -1;
 
+            // Bloque Otras cotizaciones (4 columnas)
             const colCot3 = findCol(["otras cotizaciones"]);
             const colDesc3 = findCol(["descripción de otras", "descripcion de otras"]);
-            const colProv3 = colCot3 !== -1 ? findCol(["proveedor"], colCot3) : -1;
+            const colProv3 = colCot3 !== -1 ? findCol(["proveedores", "proveedor"], colCot3) : -1;
+            const colReqProv3 = colProv3 !== -1 ? findCol(["requisitos de cumplimiento"], colProv3) : -1;
 
             const getCellText = (cells, idx) => {
                 if (idx < 0 || !cells || !cells[idx]) return "";
@@ -1049,85 +1145,60 @@
                     if (!encargadoRaw.includes(normalizedFilter)) continue;
                 }
 
-                const beneficiary = getCellText(cells, colNombre);
-                const docNum = getCellText(cells, colDoc);
-                const unit = getCellText(cells, colUnidad);
-                const benPhone = getCellText(cells, colTel);
-                const comuna = getCellText(cells, colComuna);
-                const grupo = getCellText(cells, colGrupo);
-                const zone = [comuna, grupo].filter(Boolean).join(" - ");
-                const budget = parseCurrencyNumber(getCellRaw(cells, colPresupuesto) || getCellText(cells, colPresupuesto));
-                const reqLink = getCellText(cells, colReq);
-                const obs = getCellText(cells, colObservaciones);
+                const nombreCompleto = getCellText(cells, colNombre);
+                const unidadProductiva = getCellText(cells, colUnidad);
+                if (!nombreCompleto && !unidadProductiva && !encargadoRaw) continue;
 
-                const quotes = [
-                    { idx: 1, link: getCellText(cells, colCot1), desc: getCellText(cells, colDesc1), prov: getCellText(cells, colProv1) },
-                    { idx: 2, link: getCellText(cells, colCot2), desc: getCellText(cells, colDesc2), prov: getCellText(cells, colProv2) },
-                    { idx: 3, link: getCellText(cells, colCot3), desc: getCellText(cells, colDesc3), prov: getCellText(cells, colProv3) }
-                ];
+                const cot1Link = getCellText(cells, colCot1);
+                const cot2Link = getCellText(cells, colCot2);
+                const cot3Link = getCellText(cells, colCot3);
 
-                const validQuotes = quotes.filter(q => q.link || q.desc || q.prov);
-                if (validQuotes.length === 0 && (beneficiary || unit)) {
-                    const itemId = `sheet-row-${i + 2}-cot-1`;
-                    parsed.push({
-                        id: itemId,
-                        source: "sheet",
-                        manager: encargadoRaw || "SIN ASIGNAR",
-                        routeOrder: parsed.length + 1,
-                        beneficiary,
-                        docNumber: docNum,
-                        unit,
-                        benPhone,
-                        zone,
-                        budget,
-                        product: "Pendiente definir cotización",
-                        supplier: "Proveedor por definir",
-                        price: 0,
-                        status: 1,
-                        address: "",
-                        contact: "",
-                        phone: "",
-                        reqLink,
-                        quoteLink: "",
-                        notes: obs,
-                        docs: { rut: false, quote: false, retention: false, bank: false, receipt: false, invoice: false }
-                    });
-                } else {
-                    validQuotes.forEach(q => {
-                        const itemId = `sheet-row-${i + 2}-cot-${q.idx}`;
-                        parsed.push({
-                            id: itemId,
-                            source: "sheet",
-                            manager: encargadoRaw || "SIN ASIGNAR",
-                            routeOrder: parsed.length + 1,
-                            beneficiary,
-                            docNumber: docNum,
-                            unit,
-                            benPhone,
-                            zone,
-                            budget,
-                            product: q.desc || `Cotización ${q.idx}`,
-                            supplier: q.prov || "Proveedor por definir",
-                            price: 0,
-                            status: 1,
-                            address: q.prov || "",
-                            contact: "",
-                            phone: "",
-                            reqLink,
-                            quoteLink: q.link,
-                            notes: obs,
-                            docs: { rut: false, quote: !!q.link, retention: false, bank: false, receipt: false, invoice: false }
-                        });
-                    });
-                }
+                parsed.push({
+                    id: `emp-row-${i + 2}`,
+                    source: "sheet",
+                    routeOrder: parsed.length + 1,
+                    status: 1,
+                    // Los 26 campos exactos
+                    encargado: encargadoRaw || "SIN ASIGNAR",
+                    observaciones: getCellText(cells, colObservaciones),
+                    nombreCompleto,
+                    tipoDocumento: getCellText(cells, colTipoDoc),
+                    numeroDocumento: getCellText(cells, colNumDoc),
+                    filtroLideres: getCellText(cells, colFiltroLideres),
+                    unidadProductiva,
+                    telefonoContacto: getCellText(cells, colTelefono),
+                    actividadEconomica: getCellText(cells, colActividad),
+                    comuna: getCellText(cells, colComuna),
+                    grupo: getCellText(cells, colGrupo),
+                    totalCotizaciones: getCellText(cells, colTotalCot),
+                    presupuestoAsignado: parseCurrencyNumber(getCellRaw(cells, colPresupuesto) || getCellText(cells, colPresupuesto)),
+                    requerimientoInversion: getCellText(cells, colReq),
+                    cot1Link,
+                    cot1Desc: getCellText(cells, colDesc1),
+                    cot1Proveedor: getCellText(cells, colProv1),
+                    cot1Requisitos: getCellText(cells, colReqProv1),
+                    cot2Link,
+                    cot2Desc: getCellText(cells, colDesc2),
+                    cot2Proveedor: getCellText(cells, colProv2),
+                    cot2Requisitos: getCellText(cells, colReqProv2),
+                    cot3Link,
+                    cot3Desc: getCellText(cells, colDesc3),
+                    cot3Proveedor: getCellText(cells, colProv3),
+                    cot3Requisitos: getCellText(cells, colReqProv3),
+                    docs: {
+                        rut: false,
+                        quote: !!(cot1Link || cot2Link || cot3Link),
+                        retention: false,
+                        bank: false,
+                        receipt: false,
+                        invoice: false
+                    }
+                });
             }
 
             return parsed;
         }
 
-        // =========================================================================
-        // SINCRONIZACIÓN CON GOOGLE SHEETS (LECTURA DIRECTA O WEB APP)
-        // =========================================================================
         async function syncFromGoogleSheet(notify = true) {
             if (!config.scriptUrl) return;
             const btn = document.getElementById("btn-quick-sync");
@@ -1135,26 +1206,19 @@
 
             try {
                 const sheetId = extractGoogleSheetId(config.scriptUrl);
-                let remoteItems = [];
-
-                if (sheetId) {
-                    const table = await fetchGoogleSheetGviz(sheetId, config.sheetName || "Respuestas de formulario 1");
-                    remoteItems = mapGvizTableToItems(table, config.managerName || "JOSHUA");
-                } else {
-                    const sep = config.scriptUrl.includes("?") ? "&" : "?";
-                    const url = `${config.scriptUrl}${sep}manager=${encodeURIComponent(config.managerName || "JOSHUA")}`;
-                    const res = await fetch(url);
-                    const data = await res.json();
-                    if (data && data.status === "ok" && Array.isArray(data.items)) {
-                        remoteItems = data.items;
-                    }
+                if (!sheetId) {
+                    showToast("Usa el enlace directo del Google Sheet", "warn");
+                    return;
                 }
+
+                const table = await fetchGoogleSheetGviz(sheetId, config.sheetName || "Respuestas de formulario 1");
+                const remoteItems = mapGvizTableToItems(table, config.managerName || "JOSHUA");
 
                 const localMap = {};
                 const manualItems = [];
                 items.forEach(it => {
                     localMap[it.id] = it;
-                    if (!it.id.startsWith("sheet-") && !it.id.startsWith("row-")) {
+                    if (!it.id.startsWith("emp-row-")) {
                         manualItems.push(it);
                     }
                 });
@@ -1166,15 +1230,7 @@
                         if (loc) {
                             return {
                                 ...remote,
-                                manager: loc.manager || remote.manager,
-                                routeOrder: loc.routeOrder || remote.routeOrder,
-                                price: Number(loc.price) > 0 ? loc.price : remote.price,
                                 status: Math.max(Number(remote.status) || 1, Number(loc.status) || 1),
-                                address: loc.address || remote.address,
-                                contact: loc.contact || remote.contact,
-                                phone: loc.phone || remote.phone,
-                                benPhone: loc.benPhone || remote.benPhone,
-                                notes: loc.notes || remote.notes,
                                 docs: { ...remote.docs, ...loc.docs }
                             };
                         }
@@ -1186,12 +1242,11 @@
                 const validIds = new Set(items.map(i => i.id));
                 selectedIds = new Set([...selectedIds].filter(id => validIds.has(id)));
 
-                localStorage.setItem("compras_calle_items_v2", JSON.stringify(items));
-                populateManagerDropdown();
+                saveToStorage();
                 renderList();
                 if (notify) {
                     const labelResp = config.managerName ? ` de ${config.managerName}` : "";
-                    showToast(`Sincronizadas ${mergedRemote.length} compras${labelResp}`, "success");
+                    showToast(`Sincronizados ${mergedRemote.length} emprendedores${labelResp}`, "success");
                 }
             } catch (err) {
                 if (notify) showToast(err.message || "Error leyendo Google Sheet.");
@@ -1200,45 +1255,38 @@
             }
         }
 
-        async function pushToGoogleSheet() {
-            if (!config.scriptUrl || extractGoogleSheetId(config.scriptUrl)) return;
-            try {
-                await fetch(config.scriptUrl, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ items: items })
-                });
-            } catch (err) {}
-        }
-
         // =========================================================================
-        // SELECCIÓN MÚLTIPLE Y BORRADO (1 A 1, SELECCIONADOS O TODOS)
+        // SELECCIÓN MÚLTIPLE Y BORRADO
         // =========================================================================
         function getFilteredSortedItems() {
             const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
             const mgrFilter = (activeManagerFilter || "ALL").toUpperCase();
 
             let filtered = items.filter(item => {
-                const matchManager = mgrFilter === "ALL" || !item.manager || item.manager.toUpperCase().includes(mgrFilter);
+                const matchManager = mgrFilter === "ALL" || !item.encargado || item.encargado.toUpperCase().includes(mgrFilter);
                 const matchStatus = currentFilter === "ALL" || String(item.status) === String(currentFilter);
                 const matchQuery = !query || 
-                    (item.product && item.product.toLowerCase().includes(query)) ||
-                    (item.supplier && item.supplier.toLowerCase().includes(query)) ||
-                    (item.beneficiary && item.beneficiary.toLowerCase().includes(query)) ||
-                    (item.docNumber && item.docNumber.toLowerCase().includes(query)) ||
-                    (item.unit && item.unit.toLowerCase().includes(query)) ||
-                    (item.zone && item.zone.toLowerCase().includes(query)) ||
-                    (item.phone && item.phone.toLowerCase().includes(query)) ||
-                    (item.benPhone && item.benPhone.toLowerCase().includes(query)) ||
-                    (item.notes && item.notes.toLowerCase().includes(query));
+                    (item.nombreCompleto && item.nombreCompleto.toLowerCase().includes(query)) ||
+                    (item.numeroDocumento && item.numeroDocumento.toLowerCase().includes(query)) ||
+                    (item.unidadProductiva && item.unidadProductiva.toLowerCase().includes(query)) ||
+                    (item.actividadEconomica && item.actividadEconomica.toLowerCase().includes(query)) ||
+                    (item.comuna && item.comuna.toLowerCase().includes(query)) ||
+                    (item.grupo && item.grupo.toLowerCase().includes(query)) ||
+                    (item.filtroLideres && item.filtroLideres.toLowerCase().includes(query)) ||
+                    (item.cot1Proveedor && item.cot1Proveedor.toLowerCase().includes(query)) ||
+                    (item.cot2Proveedor && item.cot2Proveedor.toLowerCase().includes(query)) ||
+                    (item.cot3Proveedor && item.cot3Proveedor.toLowerCase().includes(query)) ||
+                    (item.cot1Desc && item.cot1Desc.toLowerCase().includes(query)) ||
+                    (item.cot2Desc && item.cot2Desc.toLowerCase().includes(query)) ||
+                    (item.cot3Desc && item.cot3Desc.toLowerCase().includes(query)) ||
+                    (item.observaciones && item.observaciones.toLowerCase().includes(query));
                 return matchManager && matchStatus && matchQuery;
             });
 
             filtered.sort((a, b) => {
                 if (sortBy === "route") return (Number(a.routeOrder) || 999) - (Number(b.routeOrder) || 999);
-                if (sortBy === "supplier") return (a.supplier || "").localeCompare(b.supplier || "");
-                if (sortBy === "zone") return (a.zone || "").localeCompare(b.zone || "");
+                if (sortBy === "supplier") return (a.cot1Proveedor || "").localeCompare(b.cot1Proveedor || "");
+                if (sortBy === "zone") return (a.comuna || "").localeCompare(b.comuna || "");
                 return (Number(a.status) || 1) - (Number(b.status) || 1);
             });
 
@@ -1246,11 +1294,8 @@
         }
 
         function toggleSelectItem(itemId) {
-            if (selectedIds.has(itemId)) {
-                selectedIds.delete(itemId);
-            } else {
-                selectedIds.add(itemId);
-            }
+            if (selectedIds.has(itemId)) selectedIds.delete(itemId);
+            else selectedIds.add(itemId);
             updateBulkToolbar(getFilteredSortedItems());
             renderList();
         }
@@ -1258,13 +1303,9 @@
         function toggleSelectAllFiltered() {
             const filtered = getFilteredSortedItems();
             if (filtered.length === 0) return;
-
             const allFilteredSelected = filtered.every(it => selectedIds.has(it.id));
-            if (allFilteredSelected) {
-                filtered.forEach(it => selectedIds.delete(it.id));
-            } else {
-                filtered.forEach(it => selectedIds.add(it.id));
-            }
+            if (allFilteredSelected) filtered.forEach(it => selectedIds.delete(it.id));
+            else filtered.forEach(it => selectedIds.add(it.id));
             renderList();
         }
 
@@ -1309,69 +1350,57 @@
             const action = pendingDeleteAction;
             pendingDeleteAction = null;
             closeModal("confirm-delete-modal");
-            if (typeof action === "function") {
-                await action(purgeVault);
-            }
+            if (typeof action === "function") await action(purgeVault);
         }
 
         function requestDeleteSingle(itemId) {
             const target = items.find(i => i.id === itemId);
             if (!target) return;
-            const label = target.unit || target.product || target.supplier || "esta compra";
+            const label = target.nombreCompleto || target.unidadProductiva || "este emprendedor";
             openConfirmDeleteModal({
-                title: "Borrar registro",
-                desc: `Se eliminará "${label}" de tu lista de compras.`,
+                title: "Borrar emprendedor",
+                desc: `Se eliminará "${label}" de tu lista.`,
                 defaultPurgeVault: true,
                 actionFn: async (purgeVault) => {
                     if (purgeVault) await deleteItemFilesFromVault(itemId);
                     deletedIds.add(itemId);
                     items = items.filter(i => i.id !== itemId);
                     selectedIds.delete(itemId);
-                    if (document.getElementById("item-id").value === itemId) {
-                        closeModal("item-modal");
-                    }
+                    if (document.getElementById("item-id").value === itemId) closeModal("item-modal");
                     saveToStorage();
                     renderList();
-                    showToast("Registro eliminado");
+                    showToast("Emprendedor eliminado");
                 }
             });
         }
 
         function requestDeleteSelected() {
             const count = selectedIds.size;
-            if (count === 0) {
-                showToast("Selecciona al menos una tarjeta para borrar");
-                return;
-            }
+            if (count === 0) return;
             openConfirmDeleteModal({
-                title: `Borrar ${count} ${count === 1 ? "registro seleccionado" : "registros seleccionados"}`,
-                desc: `Se eliminarán ${count} ${count === 1 ? "compra marcada" : "compras marcadas"} de tu listado actual.`,
+                title: `Borrar ${count} seleccionados`,
+                desc: `Se eliminarán ${count} emprendedores marcados de tu listado.`,
                 defaultPurgeVault: true,
                 actionFn: async (purgeVault) => {
                     const idsToDelete = [...selectedIds];
-                    if (purgeVault) {
-                        await Promise.all(idsToDelete.map(id => deleteItemFilesFromVault(id)));
-                    }
+                    if (purgeVault) await Promise.all(idsToDelete.map(id => deleteItemFilesFromVault(id)));
                     idsToDelete.forEach(id => deletedIds.add(id));
                     const idSet = new Set(idsToDelete);
                     items = items.filter(i => !idSet.has(i.id));
                     idsToDelete.forEach(id => selectedIds.delete(id));
                     saveToStorage();
                     renderList();
-                    showToast(`Se eliminaron ${idsToDelete.length} registros`);
+                    showToast(`Se eliminaron ${idsToDelete.length} emprendedores`);
                 }
             });
         }
 
         function requestDeleteAll() {
             const total = items.length;
-            if (total === 0) {
-                showToast("No hay registros para borrar");
-                return;
-            }
+            if (total === 0) return;
             openConfirmDeleteModal({
                 title: "Borrar TODO el listado",
-                desc: `Estás por eliminar los ${total} registros cargados en la aplicación. La lista quedará vacía para cargar datos nuevos.`,
+                desc: `Estás por eliminar los ${total} emprendedores cargados en la aplicación.`,
                 defaultPurgeVault: true,
                 actionFn: async (purgeVault) => {
                     if (purgeVault) await clearAllFilesFromVault();
@@ -1386,7 +1415,7 @@
         }
 
         // =========================================================================
-        // PARSER TSV ROBUSTO PARA FILAS COPIADAS DEL EXCEL (SOPORTA SALTOS DE LÍNEA)
+        // PARSER TSV ROBUSTO PARA FILAS COPIADAS DEL EXCEL (26 CAMPOS EXACTOS)
         // =========================================================================
         function parseTSVWithQuotes(text) {
             const rows = [];
@@ -1432,12 +1461,6 @@
                 return;
             }
 
-            if (replaceAll && items.length > 0) {
-                if (!confirm("¿Seguro que deseas reemplazar todos los registros actuales con las filas pegadas?")) {
-                    return;
-                }
-            }
-
             const rows = parseTSVWithQuotes(raw);
             const parsedItems = [];
             const targetManager = (config.managerName || "JOSHUA").toUpperCase();
@@ -1446,63 +1469,69 @@
                 if (cols.some(c => c.toLowerCase().includes("nombre completo") || c.toLowerCase().includes("unidad productiva"))) {
                     return;
                 }
-                // Detectar offset según el esquema de Formulario Comuna 15 (A:Column 26, B:ENTREGA, C:ENCARGADO...)
-                let encIdx = cols.findIndex((c, i) => i <= 4 && /^(JOSHUA|LORENA|JOSE|JORGE|ANGELO|DIANA|MARIANA|MEL|JUAN|CESAR|JAVIER)/i.test(c));
-                if (encIdx === -1) encIdx = 2;
-                const offset = encIdx - 2;
 
-                const manager = (cols[2 + offset] || "").toUpperCase();
-                if (manager && targetManager && targetManager !== "ALL" && !manager.includes(targetManager) && cols.length > 8) {
+                // Detectar columna inicial donde está ENCARGADO (0 si copiaste desde ENCARGADO, o 2 si copiaste desde Col A)
+                let startIdx = 0;
+                if (cols.length >= 28 && !/^(JOSHUA|LORENA|JOSE|JORGE|ANGELO|DIANA|MARIANA|MEL|JUAN|CESAR|JAVIER)/i.test(cols[0])) {
+                    const found = cols.findIndex((c, i) => i <= 4 && /^(JOSHUA|LORENA|JOSE|JORGE|ANGELO|DIANA|MARIANA|MEL|JUAN|CESAR|JAVIER)/i.test(c));
+                    if (found !== -1) startIdx = found;
+                }
+
+                const getC = (offset) => (cols[startIdx + offset] || "").trim();
+
+                const encargado = getC(0).toUpperCase();
+                if (encargado && targetManager && targetManager !== "ALL" && !encargado.includes(targetManager) && cols.length > 8) {
                     return;
                 }
 
-                const obs = cols[3 + offset] || "";
-                const beneficiary = cols[4 + offset] || "";
-                const docNum = cols[6 + offset] || "";
-                const unit = cols[8 + offset] || "";
-                const benPhone = cols[9 + offset] || "";
-                const comuna = cols[11 + offset] || "";
-                const grupo = cols[12 + offset] || "";
-                const zone = [comuna, grupo].filter(Boolean).join(" - ");
-                const budget = parseCurrencyNumber(cols[14 + offset] || "");
-                const reqLink = cols[15 + offset] || "";
+                const cot1Link = getC(14);
+                const cot2Link = getC(18);
+                const cot3Link = getC(22);
 
-                const quotes = [
-                    { num: 1, link: cols[16 + offset] || "", desc: cols[17 + offset] || "", prov: cols[18 + offset] || "" },
-                    { num: 2, link: cols[20 + offset] || "", desc: cols[21 + offset] || "", prov: cols[22 + offset] || "" },
-                    { num: 3, link: cols[24 + offset] || "", desc: cols[25 + offset] || "", prov: cols[26 + offset] || "" }
-                ];
-
-                quotes.forEach(q => {
-                    if (!q.link && !q.desc && !q.prov) return;
-                    parsedItems.push({
-                        id: `imp-${Date.now()}-${idx}-${q.num}`,
-                        source: "paste",
-                        manager: manager || targetManager || "JOSHUA",
-                        routeOrder: parsedItems.length + 1,
-                        beneficiary,
-                        docNumber: docNum,
-                        unit,
-                        benPhone,
-                        zone,
-                        budget,
-                        product: q.desc || `Cotización ${q.num}`,
-                        supplier: q.prov || "Proveedor por definir",
-                        price: 0,
-                        status: 1,
-                        address: q.prov || "",
-                        contact: "",
-                        phone: "",
-                        reqLink,
-                        quoteLink: q.link,
-                        notes: obs,
-                        docs: { rut: false, quote: !!q.link, retention: false, bank: false, receipt: false, invoice: false }
-                    });
+                parsedItems.push({
+                    id: `imp-${Date.now()}-${idx}`,
+                    source: "paste",
+                    routeOrder: parsedItems.length + 1,
+                    status: 1,
+                    encargado: encargado || targetManager || "JOSHUA",
+                    observaciones: getC(1),
+                    nombreCompleto: getC(2),
+                    tipoDocumento: getC(3),
+                    numeroDocumento: getC(4),
+                    filtroLideres: getC(5),
+                    unidadProductiva: getC(6),
+                    telefonoContacto: getC(7),
+                    actividadEconomica: getC(8),
+                    comuna: getC(9),
+                    grupo: getC(10),
+                    totalCotizaciones: getC(11),
+                    presupuestoAsignado: parseCurrencyNumber(getC(12)),
+                    requerimientoInversion: getC(13),
+                    cot1Link,
+                    cot1Desc: getC(15),
+                    cot1Proveedor: getC(16),
+                    cot1Requisitos: getC(17),
+                    cot2Link,
+                    cot2Desc: getC(19),
+                    cot2Proveedor: getC(20),
+                    cot2Requisitos: getC(21),
+                    cot3Link,
+                    cot3Desc: getC(23),
+                    cot3Proveedor: getC(24),
+                    cot3Requisitos: getC(25),
+                    docs: {
+                        rut: false,
+                        quote: !!(cot1Link || cot2Link || cot3Link),
+                        retention: false,
+                        bank: false,
+                        receipt: false,
+                        invoice: false
+                    }
                 });
             });
 
             if (parsedItems.length === 0) {
-                showToast("No se encontraron cotizaciones válidas para el responsable seleccionado.");
+                showToast("No se encontraron emprendedores válidos para el encargado seleccionado.");
                 return;
             }
 
@@ -1517,11 +1546,11 @@
             saveToStorage();
             closeModal("excel-modal");
             renderList();
-            showToast(`Se cargaron ${parsedItems.length} cotizaciones`, "success");
+            showToast(`Se cargaron ${parsedItems.length} emprendedores`, "success");
         }
 
         // =========================================================================
-        // UTILIDADES Y RENDERIZADO DE TARJETAS
+        // UTILIDADES Y RENDERIZADO DE TARJETAS POR EMPRENDEDOR
         // =========================================================================
         function formatCOP(value) {
             return new Intl.NumberFormat('es-CO', {
@@ -1557,23 +1586,23 @@
         }
 
         function updateDashboard() {
-            let total = 0;
+            let totalPresupuesto = 0;
             let paidTotal = 0;
             let missingInvoices = 0;
 
             const mgrFilter = (activeManagerFilter || "ALL").toUpperCase();
             const visibleItems = items.filter(item =>
-                mgrFilter === "ALL" || !item.manager || item.manager.toUpperCase().includes(mgrFilter)
+                mgrFilter === "ALL" || !item.encargado || item.encargado.toUpperCase().includes(mgrFilter)
             );
 
             visibleItems.forEach(item => {
-                const price = Number(item.price) || 0;
-                total += price;
-                if (item.status >= 4) paidTotal += price;
+                const presup = Number(item.presupuestoAsignado) || 0;
+                totalPresupuesto += presup;
+                if (item.status >= 4) paidTotal += presup;
                 if (!item.docs?.invoice) missingInvoices++;
             });
 
-            document.getElementById("stat-total").textContent = formatCOP(total);
+            document.getElementById("stat-total").textContent = formatCOP(totalPresupuesto);
             document.getElementById("stat-paid").textContent = formatCOP(paidTotal);
             document.getElementById("stat-invoices").textContent = `${missingInvoices} pend.`;
         }
@@ -1582,7 +1611,7 @@
             const tabsContainer = document.getElementById("filter-tabs");
             const mgrFilter = (activeManagerFilter || "ALL").toUpperCase();
             const mgrItems = items.filter(item =>
-                mgrFilter === "ALL" || !item.manager || item.manager.toUpperCase().includes(mgrFilter)
+                mgrFilter === "ALL" || !item.encargado || item.encargado.toUpperCase().includes(mgrFilter)
             );
 
             const counts = { ALL: mgrItems.length, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -1626,6 +1655,61 @@
             return matches || [];
         }
 
+        function renderQuoteBlock(item, num, title, colorClasses, linkField, descField, provField, reqField) {
+            const rawLink = item[linkField] || "";
+            const desc = item[descField] || "";
+            const prov = item[provField] || "";
+            const req = item[reqField] || "";
+
+            if (!rawLink && !desc && !prov && !req) return "";
+
+            const urls = extractAllUrls(rawLink);
+            const mapQuery = encodeURIComponent(prov ? `${prov}, Cali` : "Cali");
+            const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+
+            return `
+                <div class="rounded-2xl border ${colorClasses.border} ${colorClasses.bg} p-3 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider ${colorClasses.badge} px-2 py-0.5 rounded-md inline-block mb-1">
+                                ${title}
+                            </span>
+                            <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 flex items-center gap-1.5">
+                                <i data-lucide="store" class="w-3.5 h-3.5 text-slate-600 shrink-0"></i>
+                                <span>${prov || "Proveedor sin especificar"}</span>
+                            </h4>
+                        </div>
+                        ${prov ? `
+                        <a href="${mapUrl}" target="_blank" rel="noopener"
+                           class="px-2.5 py-1.5 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0 btn-press">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            <span>Ubicación</span>
+                        </a>` : ""}
+                    </div>
+
+                    <!-- IMAGEN VISIBLE DE LA COTIZACIÓN / LUGAR (COMO EN EXCEL) -->
+                    ${urls.length > 0 ? `
+                    <div class="grid grid-cols-1 ${urls.length > 1 ? 'sm:grid-cols-2' : ''} gap-2">
+                        ${urls.map((u, idx) => renderDriveMediaCard(u, `${title}${urls.length > 1 ? ' #' + (idx + 1) : ''}`, `${prov} • ${item.nombreCompleto || ''}`)).join("")}
+                    </div>` : (rawLink ? `<p class="text-xs text-slate-600 break-all">${rawLink}</p>` : "")}
+
+                    ${desc ? `
+                    <div class="bg-white/90 border border-slate-200/80 rounded-xl p-2.5">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-0.5">Descripción (Insumos, códigos, referencias y cantidades)</span>
+                        <p class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${desc}</p>
+                    </div>` : ""}
+
+                    ${req ? `
+                    <div class="bg-white/80 border border-slate-200/80 rounded-xl px-2.5 py-2 flex items-start gap-1.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <div class="text-[11px] text-slate-700">
+                            <span class="font-bold text-slate-900">Requisitos de cumplimiento:</span> ${req}
+                        </div>
+                    </div>` : ""}
+                </div>
+            `;
+        }
+
         function renderList() {
             updateDashboard();
             renderFilterTabs();
@@ -1644,8 +1728,8 @@
                             <i data-lucide="file-spreadsheet" class="w-7 h-7"></i>
                         </div>
                         <div>
-                            <h3 class="font-extrabold text-base text-slate-900 mb-1">Carga las asignaciones de ${config.managerName || "JOSHUA"}</h3>
-                            <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">Sincroniza directamente desde el Google Sheet del proyecto (solo lectura) o agrega un registro manual.</p>
+                            <h3 class="font-extrabold text-base text-slate-900 mb-1">Carga los emprendedores de ${config.managerName || "JOSHUA"}</h3>
+                            <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">Sincroniza directamente desde el Google Sheet del proyecto (26 columnas visibles por emprendedor).</p>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2 justify-center">
                             <button onclick="syncFromGoogleSheet(true)" class="px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 btn-press shadow">
@@ -1654,14 +1738,14 @@
                             </button>
                             <button onclick="openItemModal()" class="px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 btn-press">
                                 <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i>
-                                <span>Agregar Manual</span>
+                                <span>Agregar Emprendedor</span>
                             </button>
                         </div>
                     </div>
                 ` : `
                     <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 card-elevated mt-4 space-y-2">
                         <h3 class="font-bold text-slate-800">Sin resultados para este filtro</h3>
-                        <p class="text-xs text-slate-500">Prueba cambiando el responsable en la barra superior, el estado o borrando la búsqueda.</p>
+                        <p class="text-xs text-slate-500">Prueba cambiando el encargado, el estado o borrando la búsqueda.</p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -1672,106 +1756,112 @@
                 const st = STATUS_CONFIG[item.status] || STATUS_CONFIG[1];
                 const docs = item.docs || {};
                 const isSelected = selectedIds.has(item.id);
-                
-                const mapQuery = encodeURIComponent(item.address ? `${item.address}, Cali` : `${item.supplier}, Cali`);
-                const mapUrl = item.address && item.address.startsWith("http") 
-                    ? item.address 
-                    : `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
-
-                const qLinks = extractAllUrls(item.quoteLink);
-                const rLinks = extractAllUrls(item.reqLink);
+                const reqUrls = extractAllUrls(item.requerimientoInversion);
 
                 return `
                 <article class="bg-white rounded-2xl card-elevated border ${isSelected ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200/90'} border-l-4 ${st.cardBorder} overflow-hidden">
-                    <!-- Cabecera: Checkbox Selección, Ruta #, Unidad Productiva, Beneficiario y Borrar 1 -->
+                    <!-- CABECERA DEL EMPRENDEDOR -->
                     <div class="px-3.5 pt-3 pb-2.5 bg-slate-50/90 border-b border-slate-100 flex items-start justify-between gap-2">
                         <div class="flex items-start gap-2.5 min-w-0">
                             <input type="checkbox" ${isSelected ? "checked" : ""} onchange="toggleSelectItem('${item.id}')"
-                                class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
-                                title="Seleccionar para borrar en lote">
+                                class="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0">
                             <div class="min-w-0">
-                                <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                                <div class="flex items-center gap-1.5 flex-wrap mb-1">
                                     <span class="bg-slate-900 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">#${item.routeOrder || 1}</span>
-                                    ${item.unit ? `<span class="text-xs font-extrabold text-slate-900">${item.unit}</span>` : ""}
-                                    ${item.zone ? `<span class="bg-slate-200/80 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-md">${item.zone}</span>` : ""}
-                                    ${item.manager ? `<span class="bg-amber-100 text-amber-900 border border-amber-300/80 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">👤 ${item.manager}</span>` : ""}
+                                    ${item.encargado ? `<span class="bg-amber-100 text-amber-900 border border-amber-300/80 text-[10px] font-extrabold px-2 py-0.5 rounded-md">👤 ${item.encargado}</span>` : ""}
+                                    ${item.filtroLideres ? `<span class="bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded-md">Líder: ${item.filtroLideres}</span>` : ""}
+                                    ${item.comuna ? `<span class="bg-slate-200/80 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-md">Comuna ${item.comuna}</span>` : ""}
+                                    ${item.grupo ? `<span class="bg-slate-200/80 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-md">Grupo ${item.grupo}</span>` : ""}
                                 </div>
-                                ${item.beneficiary ? `<p class="text-[11px] text-slate-500 truncate">Emprendedor: <b class="text-slate-700">${item.beneficiary}</b> ${item.docNumber ? `(${item.docNumber})` : ""}</p>` : ""}
+                                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">${item.nombreCompleto || "Sin nombre"}</h3>
+                                <p class="text-[11px] text-slate-600 mt-0.5">
+                                    ${item.tipoDocumento || "Doc"}: <b class="text-slate-800">${item.numeroDocumento || "N/A"}</b>
+                                    ${item.telefonoContacto ? ` • Tel: <b class="text-teal-800">${item.telefonoContacto}</b>` : ""}
+                                </p>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button onclick="openItemModal('${item.id}')" class="px-2.5 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-xl text-[11px] font-bold flex items-center gap-1 btn-press">
-                                <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5 text-emerald-600"></i>
                                 <span>Editar</span>
                             </button>
-                            <button onclick="requestDeleteSingle('${item.id}')" class="p-1.5 bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl btn-press" title="Borrar esta compra">
+                            <button onclick="requestDeleteSingle('${item.id}')" class="p-1.5 bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl btn-press" title="Borrar emprendedor">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Cuerpo: Proveedor, Ítem y Valor -->
-                    <div class="px-4 py-3">
-                        <div class="flex items-start justify-between gap-2 mb-1.5">
-                            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-                                <i data-lucide="store" class="w-3.5 h-3.5"></i>
-                                ${item.supplier}
-                            </span>
-                            <button onclick="openItemModal('${item.id}')" class="text-right">
-                                <span class="font-extrabold text-base block leading-tight ${Number(item.price) > 0 ? 'text-slate-900' : 'text-rose-600 underline'}">
-                                    ${Number(item.price) > 0 ? formatCOP(item.price) : 'Poner Valor $'}
-                                </span>
-                                ${Number(item.budget) > 0 ? `<span class="text-[10px] font-semibold text-slate-400 block">Presup: ${formatCOP(item.budget)}</span>` : ""}
-                            </button>
+                    <div class="p-3.5 space-y-3">
+                        <!-- UNIDAD PRODUCTIVA, ACTIVIDAD ECONÓMICA, PRESUPUESTO Y TOTAL COTIZACIONES -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+                            <div class="sm:col-span-2 space-y-1">
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Unidad Productiva</span>
+                                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">${item.unidadProductiva || "No registrada"}</span>
+                                </div>
+                                ${item.actividadEconomica ? `
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Actividad Económica</span>
+                                    <span class="text-xs text-slate-700">${item.actividadEconomica}</span>
+                                </div>` : ""}
+                            </div>
+                            <div class="sm:text-right flex sm:flex-col justify-between sm:justify-center border-t sm:border-t-0 sm:border-l border-slate-200 pt-2 sm:pt-0 sm:pl-3">
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Presupuesto Asignado</span>
+                                    <span class="font-extrabold text-sm sm:text-base text-emerald-700">${formatCOP(item.presupuestoAsignado)}</span>
+                                </div>
+                                ${item.totalCotizaciones ? `
+                                <span class="text-[11px] font-bold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-lg inline-block mt-1">
+                                    Total cotiz: ${item.totalCotizaciones}
+                                </span>` : ""}
+                            </div>
                         </div>
 
-                        <p class="font-semibold text-sm text-slate-800 leading-snug mb-2.5">${item.product}</p>
-
-                        <!-- LINKS DIRECTOS DE DRIVE DEL EXCEL -->
-                        ${(qLinks.length > 0 || rLinks.length > 0) ? `
-                        <div class="flex flex-wrap gap-1.5 mb-2.5">
-                            ${qLinks.map((u, idx) => `
-                            <a href="${u}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-[11px] font-bold">
-                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                                <span>Cotización Drive${qLinks.length > 1 ? ' #' + (idx + 1) : ''}</span>
-                            </a>`).join("")}
-                            ${rLinks.map((u, idx) => `
-                            <a href="${u}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-[11px] font-bold">
-                                <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
-                                <span>Requerimiento${rLinks.length > 1 ? ' #' + (idx + 1) : ''}</span>
-                            </a>`).join("")}
+                        <!-- OBSERVACIONES -->
+                        ${item.observaciones ? `
+                        <div class="bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2 text-xs text-slate-800">
+                            <span class="font-extrabold text-amber-900">Observaciones:</span> ${item.observaciones}
                         </div>` : ""}
 
-                        ${item.notes ? `
-                        <div class="bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-1.5 text-[11px] text-slate-700 mb-2.5">
-                            ${item.notes}
+                        <!-- REQUERIMIENTO DE INVERSIÓN (IMAGEN VISIBLE) -->
+                        ${reqUrls.length > 0 ? `
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                                <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-slate-600"></i>
+                                Requerimiento de Inversión
+                            </span>
+                            <div class="grid grid-cols-1 ${reqUrls.length > 1 ? 'sm:grid-cols-2' : ''} gap-2">
+                                ${reqUrls.map((u, idx) => renderDriveMediaCard(u, `Requerimiento de Inversión${reqUrls.length > 1 ? ' #' + (idx + 1) : ''}`, item.nombreCompleto || "")).join("")}
+                            </div>
                         </div>` : ""}
 
-                        <!-- CHECKLIST DE 6 SOPORTES (TOQUE RÁPIDO) -->
-                        <div class="grid grid-cols-6 gap-1 mb-3">
+                        <!-- COTIZACIÓN 1, COTIZACIÓN 2 Y OTRAS COTIZACIONES (CON IMAGEN DE CADA LUGAR) -->
+                        <div class="space-y-2.5">
+                            ${renderQuoteBlock(item, 1, "Cotización 1", {
+                                border: "border-emerald-200",
+                                bg: "bg-emerald-50/50",
+                                badge: "bg-emerald-600 text-white"
+                            }, "cot1Link", "cot1Desc", "cot1Proveedor", "cot1Requisitos")}
+
+                            ${renderQuoteBlock(item, 2, "Cotización 2", {
+                                border: "border-blue-200",
+                                bg: "bg-blue-50/50",
+                                badge: "bg-blue-600 text-white"
+                            }, "cot2Link", "cot2Desc", "cot2Proveedor", "cot2Requisitos")}
+
+                            ${renderQuoteBlock(item, 3, "Otras Cotizaciones", {
+                                border: "border-purple-200",
+                                bg: "bg-purple-50/50",
+                                badge: "bg-purple-600 text-white"
+                            }, "cot3Link", "cot3Desc", "cot3Proveedor", "cot3Requisitos")}
+                        </div>
+
+                        <!-- CHECKLIST DE 6 SOPORTES DE PAGO -->
+                        <div class="grid grid-cols-6 gap-1 pt-1">
                             ${DOC_TYPES.map(d => renderDocPill(item.id, d.key, d.short, !!docs[d.key])).join("")}
                         </div>
 
-                        <!-- ACCIONES DE CALLE: MAPS, WP PROVEEDOR Y WP EMPRENDEDOR -->
-                        <div class="grid grid-cols-3 gap-1.5 mb-3">
-                            <a href="${mapUrl}" target="_blank" rel="noopener"
-                                class="flex items-center justify-center gap-1 py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] rounded-xl border border-blue-200 btn-press">
-                                <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span>Maps</span>
-                            </a>
-                            <button onclick="openSupplierWhatsApp('${item.id}')"
-                                class="flex items-center justify-center gap-1 py-2.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] rounded-xl btn-press">
-                                <i data-lucide="store" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span>${item.phone ? 'WP Proveedor' : '+ Tel. Prov.'}</span>
-                            </button>
-                            <button onclick="openEntrepreneurWhatsApp('${item.id}')"
-                                class="flex items-center justify-center gap-1 py-2.5 px-2 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-[11px] rounded-xl btn-press">
-                                <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span>${item.benPhone ? 'WP Emprend.' : '+ Tel. Emp.'}</span>
-                            </button>
-                        </div>
-
-                        <!-- FLUJO CONTADORA (RUT + VALOR -> RETENCIÓN) Y PAGOS (RETENCIÓN + C. BANCARIA) -->
+                        <!-- ACCIONES DE WHATSAPP Y FLUJO CONTADORA / PAGOS -->
                         <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/90 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${st.badgeBg}">
@@ -1786,14 +1876,18 @@
                                 </span>`}
                             </div>
 
-                            <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-slate-200/80">
+                            <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-slate-200/80">
+                                <button onclick="openEntrepreneurWhatsApp('${item.id}')" class="py-2 px-2 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 btn-press">
+                                    <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>${item.telefonoContacto ? 'WP Emprend.' : '+ Tel. Emp.'}</span>
+                                </button>
                                 <button onclick="shareWithFiles('${item.id}', 'accountant')" class="py-2 px-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 btn-press">
-                                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                                    <span>Contadora (RUT+Val)</span>
+                                    <i data-lucide="send" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>Contadora</span>
                                 </button>
                                 <button onclick="shareWithFiles('${item.id}', 'payments')" class="py-2 px-2 bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 btn-press">
-                                    <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
-                                    <span>Pagos (Ret+C.Banc)</span>
+                                    <i data-lucide="credit-card" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>Pagos</span>
                                 </button>
                             </div>
                         </div>
@@ -1833,11 +1927,7 @@
             if (idx === -1) return;
             const current = items[idx];
             if (current.status < 5) {
-                const nextSt = Number(current.status) + 1;
-                if (nextSt === 2 && Number(current.price) <= 0) {
-                    showToast("Aviso: recuerda diligenciar el valor de la cotización", "warn");
-                }
-                current.status = nextSt;
+                current.status = Number(current.status) + 1;
                 if (!current.docs) current.docs = {};
                 if (current.status === 4) current.docs.receipt = true;
                 if (current.status === 5) current.docs.invoice = true;
@@ -1847,66 +1937,25 @@
             }
         }
 
-        async function openSupplierWhatsApp(itemId) {
-            const item = items.find(i => i.id === itemId);
-            if (!item) return;
-
-            if (!item.phone) {
-                openItemModal(itemId);
-                showToast("Agrega el WhatsApp del proveedor aquí");
-                return;
-            }
-
-            const phone = cleanPhoneCO(item.phone);
-            if (!phone) {
-                openItemModal(itemId);
-                showToast("Número de teléfono inválido, revísalo aquí");
-                return;
-            }
-
-            const msg = item.status >= 4
-                ? `Hola ${item.contact || ""}, envío comprobante de pago por ${formatCOP(item.price)} (${item.product}) para la unidad productiva *${item.unit}*. Por favor me ayudas con la Factura Electrónica. ¡Gracias!`
-                : `Hola ${item.contact || ""}, te escribo por la cotización de: ${item.product} (${formatCOP(item.price)}).`;
-
-            copyTextToClipboard(msg);
-
-            if (item.status >= 4) {
-                const fReceipt = await getFileFromVault(itemId, "receipt");
-                if (fReceipt && fReceipt.blob) {
-                    const fileObj = new File([fReceipt.blob], fReceipt.name, { type: fReceipt.type });
-                    if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-                        try {
-                            await navigator.share({ files: [fileObj], text: msg });
-                            return;
-                        } catch (err) {}
-                    } else {
-                        showToast("Abriendo WhatsApp: adjunta manualmente el comprobante guardado", "warn");
-                    }
-                }
-            }
-
-            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
-        }
-
         function openEntrepreneurWhatsApp(itemId) {
             const item = items.find(i => i.id === itemId);
             if (!item) return;
 
-            if (!item.benPhone) {
+            if (!item.telefonoContacto) {
                 openItemModal(itemId);
-                showToast("Agrega el WhatsApp del emprendedor aquí");
+                showToast("Agrega el teléfono de contacto del emprendedor");
                 return;
             }
 
-            const phone = cleanPhoneCO(item.benPhone);
+            const phone = cleanPhoneCO(item.telefonoContacto);
             if (!phone) {
                 openItemModal(itemId);
-                showToast("Número del emprendedor inválido, revísalo aquí");
+                showToast("Número inválido, revísalo aquí");
                 return;
             }
 
             const senderName = config.managerName ? config.managerName.charAt(0) + config.managerName.slice(1).toLowerCase() : "Joshua";
-            const msg = `Hola ${item.beneficiary || ""}, te saluda ${senderName} respecto a la compra de insumos para tu unidad productiva *${item.unit || ""}* (${item.product}).`;
+            const msg = `Hola ${item.nombreCompleto || ""}, te saluda ${senderName} respecto a la compra de insumos para tu unidad productiva *${item.unidadProductiva || ""}*.`;
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
         }
 
@@ -1918,10 +1967,16 @@
             let targetPhone = "";
             let filesToShare = [];
 
+            const provSummary = [item.cot1Proveedor, item.cot2Proveedor, item.cot3Proveedor].filter(Boolean).join(" / ") || "Por definir";
+            const quoteUrls = [
+                ...extractAllUrls(item.cot1Link),
+                ...extractAllUrls(item.cot2Link),
+                ...extractAllUrls(item.cot3Link)
+            ].join(" | ");
+
             if (target === "accountant") {
                 targetPhone = cleanPhoneCO(config.accountantPhone || "+57 317 7757687");
-                const qList = extractAllUrls(item.quoteLink).join(" | ");
-                text = `Hola, te envío datos para cálculo de retención:\n\n• *Unidad Productiva:* ${item.unit || "N/A"} (${item.beneficiary || ""})\n• *Proveedor:* ${item.supplier}\n• *Ítem:* ${item.product}\n• *Valor Cotización:* ${formatCOP(item.price)}${qList ? `\n• *Link Cotización:* ${qList}` : ""}\n\nAdjunto *RUT del proveedor* y *Cotización*. Quedo atento al documento de retención. ¡Gracias!`;
+                text = `Hola, te envío datos para cálculo de retención:\n\n• *Emprendedor:* ${item.nombreCompleto || ""} (${item.tipoDocumento || "Doc"}: ${item.numeroDocumento || ""})\n• *Unidad Productiva:* ${item.unidadProductiva || "N/A"}\n• *Proveedor(es):* ${provSummary}\n• *Presupuesto Asignado:* ${formatCOP(item.presupuestoAsignado)}${quoteUrls ? `\n• *Link Cotizaciones:* ${quoteUrls}` : ""}\n\nAdjunto *RUT del proveedor* y *Cotización*. Quedo atento al documento de retención. ¡Gracias!`;
                 
                 const fRut = await getFileFromVault(itemId, "rut");
                 const fQuote = await getFileFromVault(itemId, "quote");
@@ -1929,7 +1984,7 @@
                 if (fQuote && fQuote.blob) filesToShare.push(new File([fQuote.blob], fQuote.name, { type: fQuote.type }));
             } else {
                 targetPhone = cleanPhoneCO(config.paymentsPhone || "+57 324 2965602");
-                text = `Hola, solicito pago de compra:\n\n• *Unidad Productiva:* ${item.unit || "N/A"} (${item.beneficiary || ""})\n• *Proveedor:* ${item.supplier}\n• *Ítem:* ${item.product}\n• *Valor Cotización:* ${formatCOP(item.price)}${item.notes ? `\n• *Obs:* ${item.notes}` : ""}\n\nAdjunto *Documento de Retención (Contadora)* + *Certificación Bancaria*. Por favor me compartes el comprobante apenas quede listo.`;
+                text = `Hola, solicito pago de compra:\n\n• *Emprendedor:* ${item.nombreCompleto || ""} (${item.tipoDocumento || "Doc"}: ${item.numeroDocumento || ""})\n• *Unidad Productiva:* ${item.unidadProductiva || "N/A"}\n• *Proveedor(es):* ${provSummary}\n• *Presupuesto Asignado:* ${formatCOP(item.presupuestoAsignado)}${item.observaciones ? `\n• *Observaciones:* ${item.observaciones}` : ""}\n\nAdjunto *Documento de Retención (Contadora)* + *Certificación Bancaria*. Por favor me compartes el comprobante apenas quede listo.`;
 
                 const fRet = await getFileFromVault(itemId, "retention");
                 const fBank = await getFileFromVault(itemId, "bank");
@@ -1942,14 +1997,11 @@
             if (filesToShare.length > 0) {
                 if (navigator.canShare && navigator.canShare({ files: filesToShare })) {
                     try {
-                        await navigator.share({
-                            files: filesToShare,
-                            text: text
-                        });
+                        await navigator.share({ files: filesToShare, text: text });
                         return;
                     } catch (err) {}
                 } else {
-                    showToast("Este navegador no permite adjuntar archivos directo: súbelos manualmente en WhatsApp", "warn");
+                    showToast("Adjunta manualmente los soportes guardados en WhatsApp", "warn");
                 }
             }
 
@@ -1966,13 +2018,12 @@
         }
 
         // =========================================================================
-        // MODAL DE EDICIÓN Y BÓVEDA DE FOTOS/ARCHIVOS DEL TELÉFONO
+        // MODAL DE EDICIÓN (26 CAMPOS EXACTOS)
         // =========================================================================
         async function openItemModal(itemId = null) {
             const modal = document.getElementById("item-modal");
             const form = document.getElementById("item-form");
             const delBtn = document.getElementById("btn-delete-item");
-            const budgetBadge = document.getElementById("item-budget-badge");
             form.reset();
 
             let activeId = itemId;
@@ -1981,40 +2032,49 @@
             if (itemId) {
                 const item = items.find(i => i.id === itemId);
                 if (!item) return;
-                document.getElementById("modal-title").textContent = item.unit || "Editar Compra";
-                document.getElementById("modal-subtitle").textContent = `${item.beneficiary || ""} • ${item.supplier}`;
+                document.getElementById("modal-title").textContent = item.nombreCompleto || "Editar Emprendedor";
+                document.getElementById("modal-subtitle").textContent = `${item.unidadProductiva || ""} • ${item.encargado || ""}`;
                 document.getElementById("item-id").value = item.id;
-                document.getElementById("item-price").value = item.price || "";
                 document.getElementById("item-status").value = item.status || 1;
-                document.getElementById("item-product").value = item.product || "";
-                document.getElementById("item-beneficiary").value = item.beneficiary || "";
-                document.getElementById("item-docNumber").value = item.docNumber || "";
-                document.getElementById("item-benPhone").value = item.benPhone || "";
-                document.getElementById("item-manager").value = item.manager || config.managerName || "JOSHUA";
-                document.getElementById("item-unit").value = item.unit || "";
-                document.getElementById("item-zone").value = item.zone || "";
-                document.getElementById("item-supplier").value = item.supplier || "";
-                document.getElementById("item-route").value = item.routeOrder || 1;
-                document.getElementById("item-address").value = item.address || "";
-                document.getElementById("item-contact").value = item.contact || "";
-                document.getElementById("item-phone").value = item.phone || "";
-                document.getElementById("item-notes").value = item.notes || "";
-                if (Number(item.budget) > 0) {
-                    budgetBadge.textContent = `Presupuesto: ${formatCOP(item.budget)}`;
-                    budgetBadge.classList.remove("hidden");
-                } else {
-                    budgetBadge.classList.add("hidden");
-                }
+
+                document.getElementById("f-encargado").value = item.encargado || "";
+                document.getElementById("f-observaciones").value = item.observaciones || "";
+                document.getElementById("f-nombreCompleto").value = item.nombreCompleto || "";
+                document.getElementById("f-tipoDocumento").value = item.tipoDocumento || "";
+                document.getElementById("f-numeroDocumento").value = item.numeroDocumento || "";
+                document.getElementById("f-filtroLideres").value = item.filtroLideres || "";
+                document.getElementById("f-unidadProductiva").value = item.unidadProductiva || "";
+                document.getElementById("f-telefonoContacto").value = item.telefonoContacto || "";
+                document.getElementById("f-actividadEconomica").value = item.actividadEconomica || "";
+                document.getElementById("f-comuna").value = item.comuna || "";
+                document.getElementById("f-grupo").value = item.grupo || "";
+                document.getElementById("f-totalCotizaciones").value = item.totalCotizaciones || "";
+                document.getElementById("f-presupuestoAsignado").value = item.presupuestoAsignado || "";
+                document.getElementById("f-requerimientoInversion").value = item.requerimientoInversion || "";
+
+                document.getElementById("f-cot1Link").value = item.cot1Link || "";
+                document.getElementById("f-cot1Desc").value = item.cot1Desc || "";
+                document.getElementById("f-cot1Proveedor").value = item.cot1Proveedor || "";
+                document.getElementById("f-cot1Requisitos").value = item.cot1Requisitos || "";
+
+                document.getElementById("f-cot2Link").value = item.cot2Link || "";
+                document.getElementById("f-cot2Desc").value = item.cot2Desc || "";
+                document.getElementById("f-cot2Proveedor").value = item.cot2Proveedor || "";
+                document.getElementById("f-cot2Requisitos").value = item.cot2Requisitos || "";
+
+                document.getElementById("f-cot3Link").value = item.cot3Link || "";
+                document.getElementById("f-cot3Desc").value = item.cot3Desc || "";
+                document.getElementById("f-cot3Proveedor").value = item.cot3Proveedor || "";
+                document.getElementById("f-cot3Requisitos").value = item.cot3Requisitos || "";
+
                 docsState = item.docs || {};
                 delBtn.classList.remove("hidden");
             } else {
-                activeId = "item-" + Date.now();
-                document.getElementById("modal-title").textContent = "Nueva Compra";
-                document.getElementById("modal-subtitle").textContent = "Registra los datos y adjunta fotos desde tu galería";
+                activeId = "emp-" + Date.now();
+                document.getElementById("modal-title").textContent = "Nuevo Emprendedor";
+                document.getElementById("modal-subtitle").textContent = "Diligencia los campos del emprendedor";
                 document.getElementById("item-id").value = activeId;
-                document.getElementById("item-manager").value = config.managerName || "JOSHUA";
-                document.getElementById("item-route").value = items.length + 1;
-                budgetBadge.classList.add("hidden");
+                document.getElementById("f-encargado").value = config.managerName || "JOSHUA";
                 delBtn.classList.add("hidden");
             }
 
@@ -2041,13 +2101,13 @@
                                 </span>
                             </div>
                         </label>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1 shrink-0">
                             ${storedFile ? `
-                            <button type="button" onclick="previewVaultFile('${itemId}', '${d.key}')" class="px-2 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-[10px] font-bold">
+                            <button type="button" onclick="previewVaultFile('${itemId}', '${d.key}')" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-[10px] font-bold">
                                 Ver
                             </button>` : ""}
-                            <label class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold cursor-pointer btn-press">
-                                ${storedFile ? "Cambiar" : "+ Foto/PDF"}
+                            <label class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[10px] font-bold cursor-pointer btn-press">
+                                ${storedFile ? "Cambiar" : "+ Archivo"}
                                 <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleVaultFileSelect(event, '${itemId}', '${d.key}')">
                             </label>
                         </div>
@@ -2069,7 +2129,7 @@
                 if (idx !== -1) {
                     if (!items[idx].docs) items[idx].docs = {};
                     items[idx].docs[docKey] = true;
-                    saveToStorage(false);
+                    saveToStorage();
                 }
                 const currentDocs = {};
                 DOC_TYPES.forEach(d => {
@@ -2103,21 +2163,34 @@
             const updated = {
                 ...existing,
                 id,
-                price: Number(document.getElementById("item-price").value) || 0,
+                routeOrder: existing.routeOrder || (items.length + 1),
                 status: Number(document.getElementById("item-status").value) || 1,
-                product: document.getElementById("item-product").value.trim(),
-                beneficiary: document.getElementById("item-beneficiary").value.trim(),
-                docNumber: document.getElementById("item-docNumber").value.trim(),
-                benPhone: document.getElementById("item-benPhone").value.trim(),
-                manager: (document.getElementById("item-manager").value.trim() || config.managerName || "JOSHUA").toUpperCase(),
-                unit: document.getElementById("item-unit").value.trim(),
-                zone: document.getElementById("item-zone").value.trim(),
-                supplier: document.getElementById("item-supplier").value.trim(),
-                routeOrder: Number(document.getElementById("item-route").value) || 1,
-                address: document.getElementById("item-address").value.trim(),
-                contact: document.getElementById("item-contact").value.trim(),
-                phone: document.getElementById("item-phone").value.trim(),
-                notes: document.getElementById("item-notes").value.trim(),
+                encargado: (document.getElementById("f-encargado").value.trim() || config.managerName || "JOSHUA").toUpperCase(),
+                observaciones: document.getElementById("f-observaciones").value.trim(),
+                nombreCompleto: document.getElementById("f-nombreCompleto").value.trim(),
+                tipoDocumento: document.getElementById("f-tipoDocumento").value.trim(),
+                numeroDocumento: document.getElementById("f-numeroDocumento").value.trim(),
+                filtroLideres: document.getElementById("f-filtroLideres").value.trim(),
+                unidadProductiva: document.getElementById("f-unidadProductiva").value.trim(),
+                telefonoContacto: document.getElementById("f-telefonoContacto").value.trim(),
+                actividadEconomica: document.getElementById("f-actividadEconomica").value.trim(),
+                comuna: document.getElementById("f-comuna").value.trim(),
+                grupo: document.getElementById("f-grupo").value.trim(),
+                totalCotizaciones: document.getElementById("f-totalCotizaciones").value.trim(),
+                presupuestoAsignado: Number(document.getElementById("f-presupuestoAsignado").value) || 0,
+                requerimientoInversion: document.getElementById("f-requerimientoInversion").value.trim(),
+                cot1Link: document.getElementById("f-cot1Link").value.trim(),
+                cot1Desc: document.getElementById("f-cot1Desc").value.trim(),
+                cot1Proveedor: document.getElementById("f-cot1Proveedor").value.trim(),
+                cot1Requisitos: document.getElementById("f-cot1Requisitos").value.trim(),
+                cot2Link: document.getElementById("f-cot2Link").value.trim(),
+                cot2Desc: document.getElementById("f-cot2Desc").value.trim(),
+                cot2Proveedor: document.getElementById("f-cot2Proveedor").value.trim(),
+                cot2Requisitos: document.getElementById("f-cot2Requisitos").value.trim(),
+                cot3Link: document.getElementById("f-cot3Link").value.trim(),
+                cot3Desc: document.getElementById("f-cot3Desc").value.trim(),
+                cot3Proveedor: document.getElementById("f-cot3Proveedor").value.trim(),
+                cot3Requisitos: document.getElementById("f-cot3Requisitos").value.trim(),
                 docs: docsObj
             };
 
@@ -2127,7 +2200,7 @@
             saveToStorage();
             closeModal("item-modal");
             renderList();
-            showToast("Compra guardada", "success");
+            showToast("Ficha del emprendedor guardada", "success");
         }
 
         function deleteCurrentItem() {
@@ -2137,7 +2210,7 @@
         }
 
         // =========================================================================
-        // EXPORTACIÓN JSON / CSV DE RESPALDO
+        // EXPORTACIÓN JSON / CSV CON LAS 26 COLUMNAS EXACTAS
         // =========================================================================
         function exportBackupJSON() {
             const payload = {
@@ -2150,7 +2223,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `respaldo_compras_pro_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `respaldo_emprendedores_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast("Respaldo JSON descargado", "success");
@@ -2168,13 +2241,13 @@
                         if (Array.isArray(data.deletedIds)) deletedIds = new Set(data.deletedIds);
                         if (data.config) {
                             config = { ...DEFAULT_CONFIG, ...data.config };
-                            localStorage.setItem("compras_calle_config_v2", JSON.stringify(config));
+                            localStorage.setItem("compras_calle_config_v3", JSON.stringify(config));
                         }
                         selectedIds.clear();
-                        saveToStorage(false);
+                        saveToStorage();
                         renderList();
                         closeModal("config-modal");
-                        showToast(`Se restauraron ${items.length} compras`, "success");
+                        showToast(`Se restauraron ${items.length} emprendedores`, "success");
                     } else {
                         showToast("Archivo JSON inválido");
                     }
@@ -2187,42 +2260,68 @@
 
         function exportReportCSV() {
             if (items.length === 0) {
-                showToast("No hay compras cargadas para exportar");
+                showToast("No hay registros cargados para exportar");
                 return;
             }
             const headers = [
-                "Ruta", "Responsable", "Unidad Productiva", "Emprendedor", "Documento",
-                "Tel Emprendedor", "Comuna / Grupo", "Proveedor", "Tel Proveedor",
-                "Insumos / Equipos", "Presupuesto Asignado", "Valor Cotizacion", "Estado",
-                "RUT", "Cotizacion", "Retencion", "Cert Bancaria", "Comprobante", "Factura FE", "Notas"
+                "ENCARGADO",
+                "OBSERVACIONES",
+                "Nombre completo:",
+                "Tipo de documento:",
+                "Número de documento:",
+                "FILTRO LIDERES",
+                "Nombre de la unidad productiva:",
+                "Teléfono de contacto:",
+                "Actividad económica:",
+                "Comuna",
+                "Grupo",
+                "NÚMERO TOTAL DE COTIZACIONES",
+                "PRESUPUESTO ASIGNADO",
+                "Cargue aquí el Requerimiento de inversión, imagen clara y legible",
+                "Cotización 1:",
+                "Descripción de la cotización 1",
+                "Proveedor",
+                "Requisitos de cumplimiento del proveedor",
+                "Cotización 2",
+                "Descripción de cotización 2",
+                "Proveedor",
+                "Requisitos de cumplimiento cotización 2",
+                "Otras cotizaciones",
+                "Descripción de otras cotizaciones",
+                "Proveedores",
+                "Requisitos de cumplimiento"
             ];
             const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
             const csvRows = [headers.join(";")];
 
             items.forEach(it => {
-                const d = it.docs || {};
-                const stLabel = (STATUS_CONFIG[it.status] || STATUS_CONFIG[1]).label;
                 csvRows.push([
-                    it.routeOrder || 1,
-                    it.manager || "",
-                    it.unit || "",
-                    it.beneficiary || "",
-                    it.docNumber || "",
-                    it.benPhone || "",
-                    it.zone || "",
-                    it.supplier || "",
-                    it.phone || "",
-                    it.product || "",
-                    it.budget || 0,
-                    it.price || 0,
-                    stLabel,
-                    d.rut ? "SI" : "NO",
-                    d.quote ? "SI" : "NO",
-                    d.retention ? "SI" : "NO",
-                    d.bank ? "SI" : "NO",
-                    d.receipt ? "SI" : "NO",
-                    d.invoice ? "SI" : "NO",
-                    it.notes || ""
+                    it.encargado || "",
+                    it.observaciones || "",
+                    it.nombreCompleto || "",
+                    it.tipoDocumento || "",
+                    it.numeroDocumento || "",
+                    it.filtroLideres || "",
+                    it.unidadProductiva || "",
+                    it.telefonoContacto || "",
+                    it.actividadEconomica || "",
+                    it.comuna || "",
+                    it.grupo || "",
+                    it.totalCotizaciones || "",
+                    it.presupuestoAsignado || 0,
+                    it.requerimientoInversion || "",
+                    it.cot1Link || "",
+                    it.cot1Desc || "",
+                    it.cot1Proveedor || "",
+                    it.cot1Requisitos || "",
+                    it.cot2Link || "",
+                    it.cot2Desc || "",
+                    it.cot2Proveedor || "",
+                    it.cot2Requisitos || "",
+                    it.cot3Link || "",
+                    it.cot3Desc || "",
+                    it.cot3Proveedor || "",
+                    it.cot3Requisitos || ""
                 ].map(esc).join(";"));
             });
 
@@ -2231,10 +2330,10 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `reporte_compras_${(activeManagerFilter || "TODOS").toLowerCase()}_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `emprendedores_${(activeManagerFilter || "TODOS").toLowerCase()}_${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast("Reporte CSV descargado", "success");
+            showToast("CSV con 26 columnas descargado", "success");
         }
 
         // =========================================================================
@@ -2253,7 +2352,7 @@
             config.paymentsPhone = document.getElementById("cfg-payments").value.trim() || "+57 324 2965602";
             config.managerName = document.getElementById("cfg-manager").value.trim().toUpperCase();
             activeManagerFilter = config.managerName || "ALL";
-            localStorage.setItem("compras_calle_config_v2", JSON.stringify(config));
+            localStorage.setItem("compras_calle_config_v3", JSON.stringify(config));
             populateManagerDropdown();
             closeModal("config-modal");
             renderList();
@@ -2295,7 +2394,7 @@
             const modalMgr = document.getElementById("cfg-modal-manager").value.trim().toUpperCase();
             config.managerName = modalMgr;
             activeManagerFilter = modalMgr || "ALL";
-            localStorage.setItem("compras_calle_config_v2", JSON.stringify(config));
+            localStorage.setItem("compras_calle_config_v3", JSON.stringify(config));
             updateSyncButtonVisibility();
             populateManagerDropdown();
             if (config.scriptUrl) {
@@ -2304,12 +2403,6 @@
             } else {
                 showToast("Enlace desvinculado");
             }
-        }
-
-        function copyAppsScriptCode() {
-            const code = document.getElementById("apps-script-code").textContent;
-            copyTextToClipboard(code);
-            showToast("Código Apps Script copiado", "success");
         }
 
         function closeModal(modalId) {
