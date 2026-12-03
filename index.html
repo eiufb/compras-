@@ -11,9 +11,21 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --surface-card: #ffffff;
+            --brand-primary: #10b981;
+            --brand-primary-dark: #059669;
+            --brand-ink: #0f172a;
+        }
+        * {
+            box-sizing: border-box;
+        }
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f1f5f9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
+            background-size: 18px 18px;
             -webkit-tap-highlight-color: transparent;
         }
         .no-scrollbar::-webkit-scrollbar {
@@ -23,77 +35,121 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        .glass-header {
+            background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+        }
+        .card-elevated {
+            box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .card-elevated:hover {
+            box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.1);
+        }
+        .btn-press {
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.96);
+        }
+        .fab-glow {
+            box-shadow: 0 12px 26px -6px rgba(16, 185, 129, 0.48), 0 4px 10px -2px rgba(15, 23, 42, 0.2);
+        }
         @keyframes slideUp {
             from { transform: translateY(100%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
+        @keyframes modalPop {
+            from { transform: scale(0.96) translateY(12px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
         .toast-enter {
-            animation: slideUp 0.25s ease-out forwards;
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .modal-panel {
+            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        input, select, textarea {
+            user-select: text;
+            -webkit-user-select: text;
         }
     </style>
 </head>
 <body class="text-slate-800 pb-28 select-none">
 
     <!-- CABECERA FIJA SUPERIOR -->
-    <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg">
-        <div class="max-w-2xl mx-auto px-4 pt-3 pb-2">
-            <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                    <div class="bg-emerald-500 p-1.5 rounded-lg text-slate-950">
+    <header class="sticky top-0 z-30 glass-header text-white shadow-xl">
+        <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2.5">
+            <div class="flex items-center justify-between mb-2.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-gradient-to-br from-emerald-400 to-emerald-600 p-2 rounded-xl text-slate-950 shadow-md shadow-emerald-950/40">
                         <i data-lucide="briefcase" class="w-5 h-5 stroke-[2.5]"></i>
                     </div>
                     <div>
-                        <h1 class="font-extrabold text-base leading-tight tracking-tight">Compras en Calle</h1>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-extrabold text-base leading-tight tracking-tight">Compras en Calle</h1>
+                            <span id="sync-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                Sheet Activo
+                            </span>
+                        </div>
                         <p class="text-[11px] text-slate-400">RUT/Cot → Retención → Pagos → FE</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="syncFromGoogleSheet(true)" id="btn-quick-sync" class="hidden p-2.5 bg-emerald-900/60 border border-emerald-700/70 hover:bg-emerald-800 rounded-xl text-emerald-300 active:scale-95 transition" title="Sincronizar Google Sheet">
-                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    <button onclick="syncFromGoogleSheet(true)" id="btn-quick-sync" class="p-2.5 bg-emerald-900/60 border border-emerald-700/70 hover:bg-emerald-800 rounded-xl text-emerald-300 btn-press" title="Sincronizar Google Sheet">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="openConfigModal()" class="p-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-slate-200 active:scale-95 transition" title="Números Contadora y Pagos">
-                        <i data-lucide="users" class="w-5 h-5"></i>
+                    <button onclick="openConfigModal()" class="p-2.5 bg-slate-800/90 border border-slate-700/70 hover:bg-slate-700 rounded-xl text-slate-200 btn-press" title="Contactos y Respaldo">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="openExcelModal()" class="p-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-white active:scale-95 transition flex items-center gap-1.5 text-xs font-bold shadow" title="Conectar Google Sheet">
+                    <button onclick="openExcelModal()" class="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-white btn-press flex items-center gap-1.5 text-xs font-bold shadow-md shadow-emerald-950/30" title="Conectar Google Sheet">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                        <span>Conectar Sheet</span>
+                        <span>Sheet</span>
                     </button>
                 </div>
             </div>
 
             <!-- MINI DASHBOARD DE RESUMEN -->
-            <div class="grid grid-cols-3 gap-2 bg-slate-800/90 p-2.5 rounded-xl border border-slate-700/80 mb-2">
+            <div class="grid grid-cols-3 gap-2 bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700/70 mb-2.5">
                 <div>
-                    <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Total Cotizado</span>
-                    <span id="stat-total" class="font-bold text-sm text-white">$0</span>
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Total Cotizado</span>
+                    <span id="stat-total" class="font-extrabold text-sm text-white">$0</span>
                 </div>
-                <div class="border-x border-slate-700 px-2">
-                    <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Pagado</span>
-                    <span id="stat-paid" class="font-bold text-sm text-emerald-400">$0</span>
+                <div class="border-x border-slate-700/80 px-2.5">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Pagado</span>
+                    <span id="stat-paid" class="font-extrabold text-sm text-emerald-400">$0</span>
                 </div>
                 <div class="pl-1">
-                    <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Faltan FE</span>
-                    <span id="stat-invoices" class="font-bold text-sm text-rose-400">0 pend.</span>
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Faltan FE</span>
+                    <span id="stat-invoices" class="font-extrabold text-sm text-rose-400">0 pend.</span>
                 </div>
             </div>
 
-            <!-- BUSCADOR Y ORDENAMIENTO INTELIGENTE -->
-            <div class="flex gap-2 mb-2">
-                <div class="relative flex-1">
+            <!-- BUSCADOR, FILTRO DE RESPONSABLE Y ORDENAMIENTO -->
+            <div class="flex gap-1.5 mb-2">
+                <div class="relative flex-1 min-w-0">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="search-input" oninput="renderList()" placeholder="Beneficiario, unidad, proveedor, comuna..." 
-                        class="w-full bg-slate-800 text-white placeholder-slate-400 text-sm rounded-xl pl-9 pr-3 py-2.5 border border-slate-700 focus:outline-none focus:border-emerald-500">
+                    <input type="text" id="search-input" oninput="renderList()" placeholder="Buscar unidad, cédula, proveedor..." 
+                        class="w-full bg-slate-800/95 text-white placeholder-slate-400 text-xs rounded-xl pl-9 pr-3 py-2.5 border border-slate-700 focus:outline-none focus:border-emerald-500">
                 </div>
-                <button onclick="toggleSort()" id="sort-btn" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-emerald-400 active:scale-95 transition shrink-0">
-                    <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
-                    <span id="sort-label">Proveedor</span>
+                <div class="relative shrink-0">
+                    <select id="manager-filter-select" onchange="onHeaderManagerChange()" title="Filtrar por Responsable"
+                        class="bg-slate-800/95 border border-slate-700 rounded-xl pl-2.5 pr-7 py-2.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer">
+                        <option value="JOSHUA">👤 JOSHUA</option>
+                        <option value="ALL">👥 Todos</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amber-300/80 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+                <button onclick="toggleSort()" id="sort-btn" class="px-2.5 py-2 bg-slate-800/95 border border-slate-700 rounded-xl text-xs font-bold flex items-center gap-1 text-emerald-400 btn-press shrink-0" title="Cambiar orden">
+                    <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                    <span id="sort-label">Ruta</span>
                 </button>
             </div>
 
             <!-- BARRA DE SELECCIÓN MÚLTIPLE Y BORRADO -->
             <div id="bulk-toolbar" class="hidden flex-wrap items-center justify-between gap-2 bg-slate-800/95 border border-slate-700 rounded-xl px-2.5 py-2 mb-1">
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="toggleSelectAllFiltered()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition">
+                    <button type="button" onclick="toggleSelectAllFiltered()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-[11px] font-bold flex items-center gap-1.5 btn-press">
                         <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-400"></i>
                         <span id="select-all-label">Seleccionar todos</span>
                     </button>
@@ -101,12 +157,12 @@
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button type="button" id="btn-delete-selected" onclick="requestDeleteSelected()" disabled
-                        class="px-2.5 py-1.5 bg-rose-600 disabled:bg-slate-700 disabled:text-slate-400 hover:bg-rose-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
+                        class="px-2.5 py-1.5 bg-rose-600 disabled:bg-slate-700 disabled:text-slate-400 hover:bg-rose-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 btn-press">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         <span>Borrar sel. (<span id="selected-num">0</span>)</span>
                     </button>
                     <button type="button" id="btn-delete-all" onclick="requestDeleteAll()"
-                        class="px-2.5 py-1.5 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-700/70 rounded-lg text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
+                        class="px-2.5 py-1.5 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-700/70 rounded-lg text-[11px] font-bold flex items-center gap-1 btn-press">
                         <i data-lucide="trash" class="w-3.5 h-3.5"></i>
                         <span>Borrar todo</span>
                     </button>
@@ -115,30 +171,30 @@
         </div>
 
         <!-- PESTAÑAS DE FILTRO POR ESTADO (SCROLL HORIZONTAL) -->
-        <div class="bg-slate-950/60 border-t border-slate-800">
+        <div class="bg-slate-950/70 border-t border-slate-800/90">
             <div class="max-w-2xl mx-auto px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar" id="filter-tabs"></div>
         </div>
     </header>
 
     <!-- CONTENEDOR PRINCIPAL DE TARJETAS -->
-    <main class="max-w-2xl mx-auto px-3 pt-4 space-y-3" id="cards-container"></main>
+    <main class="max-w-2xl mx-auto px-3 pt-4 space-y-3.5" id="cards-container"></main>
 
     <!-- BOTÓN FLOTANTE PARA NUEVA COMPRA -->
     <div class="fixed bottom-5 right-5 z-30">
-        <button onclick="openItemModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-4 rounded-2xl shadow-xl shadow-emerald-900/30 flex items-center gap-2 active:scale-95 transition">
-            <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
-            <span>Nueva Compra</span>
+        <button onclick="openItemModal()" class="bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold px-5 py-3.5 rounded-2xl fab-glow flex items-center gap-2 btn-press">
+            <i data-lucide="plus" class="w-5 h-5 stroke-[2.75]"></i>
+            <span class="text-sm">Nueva Compra</span>
         </button>
     </div>
 
     <!-- TOAST DE NOTIFICACIÓN -->
-    <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] max-w-md flex flex-col items-center gap-2"></div>
+    <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-md flex flex-col items-center gap-2"></div>
 
     <!-- ===================================================================== -->
     <!-- MODAL 0: CONFIRMACIÓN SEGURA DE BORRADO (1, SELECCIONADOS O TODOS)  -->
     <!-- ===================================================================== -->
     <div id="confirm-delete-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-200 modal-panel">
             <div class="p-5 text-center space-y-3">
                 <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
                     <i data-lucide="alert-triangle" class="w-7 h-7"></i>
@@ -147,15 +203,15 @@
                     <h3 id="confirm-delete-title" class="font-extrabold text-base text-slate-900">Confirmar borrado</h3>
                     <p id="confirm-delete-desc" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
                 </div>
-                <label class="flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 cursor-pointer">
+                <label class="flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 cursor-pointer">
                     <input type="checkbox" id="confirm-purge-vault" checked class="w-4 h-4 rounded text-rose-600">
                     <span>Eliminar también fotos/PDF de la bóveda local</span>
                 </label>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
-                    <button type="button" onclick="closeModal('confirm-delete-modal')" class="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs active:scale-95 transition">
+                    <button type="button" onclick="closeModal('confirm-delete-modal')" class="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs btn-press">
                         Cancelar
                     </button>
-                    <button type="button" id="confirm-delete-action-btn" onclick="executePendingDelete()" class="py-3 px-4 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs shadow-lg shadow-rose-900/20 active:scale-95 transition">
+                    <button type="button" id="confirm-delete-action-btn" onclick="executePendingDelete()" class="py-3 px-4 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs shadow-lg shadow-rose-900/20 btn-press">
                         Sí, borrar
                     </button>
                 </div>
@@ -167,13 +223,13 @@
     <!-- MODAL 1: EDITAR / COMPLETAR COMPRA Y SUBIR SOPORTES DEL TELÉFONO      -->
     <!-- ===================================================================== -->
     <div id="item-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden modal-panel">
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
-                <div>
-                    <h2 id="modal-title" class="font-bold text-base">Detalle de Compra y Soportes</h2>
-                    <p id="modal-subtitle" class="text-[11px] text-slate-400">Sube fotos/PDF desde tu teléfono para enviar sin errores</p>
+                <div class="min-w-0 pr-2">
+                    <h2 id="modal-title" class="font-bold text-base truncate">Detalle de Compra y Soportes</h2>
+                    <p id="modal-subtitle" class="text-[11px] text-slate-400 truncate">Sube fotos/PDF desde tu teléfono para enviar sin errores</p>
                 </div>
-                <button onclick="closeModal('item-modal')" class="p-1.5 bg-slate-800 rounded-full text-slate-300 hover:text-white">
+                <button onclick="closeModal('item-modal')" class="p-1.5 bg-slate-800 rounded-full text-slate-300 hover:text-white shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -188,17 +244,18 @@
                             <i data-lucide="camera" class="w-4 h-4"></i>
                             1. Soportes Guardados en tu Teléfono
                         </span>
-                        <span class="text-[10px] text-slate-400">Toca para adjuntar foto/PDF</span>
+                        <span class="text-[10px] text-slate-400">Foto / PDF</span>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-2" id="vault-upload-list">
-                        <!-- Se renderiza dinámicamente para cada documento -->
-                    </div>
+                    <div class="grid grid-cols-1 gap-2" id="vault-upload-list"></div>
                 </div>
 
                 <!-- SECCIÓN B: DATOS DE COTIZACIÓN Y VALOR (PARA RETENCIÓN) -->
-                <div class="bg-emerald-50/70 border border-emerald-200 p-3.5 rounded-2xl space-y-3">
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">2. Valor y Estado del Flujo</p>
+                <div class="bg-emerald-50/80 border border-emerald-200 p-3.5 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">2. Valor y Estado del Flujo</p>
+                        <span id="item-budget-badge" class="hidden text-[10px] font-bold bg-white text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md"></span>
+                    </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Valor Cotización ($ COP) *</label>
@@ -223,12 +280,12 @@
                     </div>
                 </div>
 
-                <!-- SECCIÓN C: BENEFICIARIO Y UNIDAD PRODUCTIVA (DEL EXCEL) -->
+                <!-- SECCIÓN C: BENEFICIARIO Y UNIDAD PRODUCTIVA -->
                 <div class="border-t border-slate-200 pt-3 space-y-3">
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">3. Beneficiario y Unidad Productiva</p>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">3. Emprendedor y Unidad Productiva</p>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Beneficiario</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Emprendedor / Beneficiario</label>
                             <input type="text" id="item-beneficiary" placeholder="Nombre completo"
                                 class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
                         </div>
@@ -236,6 +293,18 @@
                             <label class="block text-xs font-bold text-slate-700 mb-1">Cédula / NIT</label>
                             <input type="text" id="item-docNumber" placeholder="Número de documento"
                                 class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Emprendedor</label>
+                            <input type="tel" id="item-benPhone" placeholder="Ej: 3151234567"
+                                class="w-full px-3 py-2 bg-teal-50/60 border border-teal-300 rounded-xl text-xs font-semibold text-teal-950">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Responsable Asignado</label>
+                            <input type="text" id="item-manager" placeholder="JOSHUA"
+                                class="w-full px-3 py-2 bg-amber-50/70 border border-amber-300 rounded-xl text-xs font-bold uppercase text-amber-950">
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2.5">
@@ -295,10 +364,10 @@
 
                 <!-- Botones Guardar / Eliminar -->
                 <div class="pt-2 flex gap-2">
-                    <button type="button" id="btn-delete-item" onclick="deleteCurrentItem()" class="hidden px-4 py-3.5 bg-rose-100 text-rose-700 font-bold rounded-xl active:scale-95 transition" title="Eliminar registro">
+                    <button type="button" id="btn-delete-item" onclick="deleteCurrentItem()" class="hidden px-4 py-3.5 bg-rose-100 text-rose-700 font-bold rounded-xl btn-press" title="Eliminar registro">
                         <i data-lucide="trash-2" class="w-5 h-5"></i>
                     </button>
-                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg active:scale-95 transition">
+                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg btn-press">
                         Guardar Cambios
                     </button>
                 </div>
@@ -307,36 +376,58 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 2: CONTACTOS ADMINISTRATIVOS (CONTADORA Y PAGOS)                -->
+    <!-- MODAL 2: CONTACTOS ADMINISTRATIVOS, FILTRO Y RESPALDO DE DATOS        -->
     <!-- ===================================================================== -->
     <div id="config-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
-            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col modal-panel">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
                 <h2 class="font-bold text-base flex items-center gap-2">
-                    <i data-lucide="users" class="w-5 h-5 text-emerald-400"></i>
-                    Contactos Contadora y Pagos
+                    <i data-lucide="settings" class="w-5 h-5 text-emerald-400"></i>
+                    Contactos, Responsable y Respaldo
                 </h2>
                 <button onclick="closeModal('config-modal')" class="p-1.5 bg-slate-800 rounded-full text-slate-300">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-4 text-sm">
+            <div class="p-5 overflow-y-auto space-y-4 text-sm">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Contadora (RUT + Valor Cotización → Retención)</label>
                     <input type="tel" id="cfg-accountant" value="+57 317 7757687"
-                        class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900">
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Pagos (Doc. Retención + Cert. Bancaria)</label>
                     <input type="tel" id="cfg-payments" value="+57 324 2965602"
-                        class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900">
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Filtro Encargado en el Sheet</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Responsable Predeterminado (Columna ENCARGADO)</label>
                     <input type="text" id="cfg-manager" value="JOSHUA"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900 uppercase">
+                        class="w-full px-3.5 py-2.5 bg-amber-50/70 border border-amber-300 rounded-xl font-bold text-slate-900 uppercase">
+                    <p class="text-[11px] text-slate-500 mt-1">Escribe <b>JOSHUA</b> para filtrar solo tus asignaciones (incluye <i>JOSHUA Y MEL</i>) o deja vacío para cargar todas.</p>
                 </div>
-                <button onclick="saveConfig()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl active:scale-95 transition">
+
+                <!-- Respaldo y Exportación -->
+                <div class="border-t border-slate-200 pt-3.5 space-y-2.5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Copia de Seguridad y Reporte Excel</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 btn-press">
+                            <i data-lucide="download" class="w-4 h-4 text-slate-700"></i>
+                            <span>Respaldo JSON</span>
+                        </button>
+                        <label class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer btn-press">
+                            <i data-lucide="upload" class="w-4 h-4 text-slate-700"></i>
+                            <span>Restaurar JSON</span>
+                            <input type="file" accept="application/json" class="hidden" onchange="importBackupJSON(event)">
+                        </label>
+                    </div>
+                    <button type="button" onclick="exportReportCSV()" class="w-full py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 btn-press">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
+                        <span>Descargar Reporte CSV para Contabilidad</span>
+                    </button>
+                </div>
+
+                <button onclick="saveConfig()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl btn-press">
                     Guardar Configuración
                 </button>
             </div>
@@ -344,10 +435,10 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: CONECTAR GOOGLE SHEET DEL PROYECTO (APPS SCRIPT)             -->
+    <!-- MODAL 3: CONECTAR GOOGLE SHEET DEL PROYECTO (LECTURA DIRECTA O SCRIPT)-->
     <!-- ===================================================================== -->
     <div id="excel-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col modal-panel">
             <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
                 <h2 class="font-bold text-base flex items-center gap-2">
                     <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i>
@@ -360,7 +451,7 @@
 
             <div class="grid grid-cols-2 bg-slate-100 p-1.5 border-b border-slate-200 shrink-0 text-xs font-bold">
                 <button onclick="switchExcelTab('gsheets')" id="tab-btn-gsheets" class="py-2 rounded-xl bg-white text-slate-900 shadow-sm transition">
-                    1. Google Sheet (Apps Script)
+                    1. Link de Lectura / Sheet
                 </button>
                 <button onclick="switchExcelTab('paste')" id="tab-btn-paste" class="py-2 rounded-xl text-slate-500 transition">
                     2. Pegar Filas del Excel
@@ -368,43 +459,65 @@
             </div>
 
             <div class="p-5 overflow-y-auto space-y-4 text-sm">
-                <!-- PESTAÑA 1: GOOGLE APPS SCRIPT -->
+                <!-- PESTAÑA 1: CONEXIÓN DIRECTA POR LINK DE LECTURA O APPS SCRIPT -->
                 <div id="tab-content-gsheets" class="space-y-4">
-                    <div class="bg-blue-50 border border-blue-200 p-3.5 rounded-2xl space-y-2.5">
-                        <h3 class="font-bold text-blue-950 text-xs flex items-center gap-1.5">
-                            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
-                            ¿Solo tienes permiso de VER el Excel de la empresa?
-                        </h3>
-                        <ol class="text-[11px] text-blue-900 space-y-1 list-decimal list-inside leading-relaxed">
-                            <li>Crea un <b>Google Sheet nuevo en tu Drive</b> (tú eres el dueño).</li>
-                            <li>En la celda <b>A1</b> escribe: <code class="bg-white px-1 py-0.5 rounded border border-blue-200 font-mono text-[10px]">=IMPORTRANGE("LINK_EXCEL_EMPRESA"; "Hoja 1!A:Z")</code> y dale <b>Permitir acceso</b>.</li>
-                            <li>En <b>tu</b> hoja nueva abre <b>Extensiones &gt; Apps Script</b>, pega el código de abajo, implementa como <i>Aplicación Web (Cualquier usuario)</i> y pega aquí la URL:</li>
-                        </ol>
-                        <input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                            class="w-full px-3 py-2.5 bg-white border border-blue-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="saveScriptUrl()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
-                                Guardar y Sincronizar
+                    <div class="bg-emerald-50/90 border border-emerald-200 p-3.5 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-emerald-950 text-xs flex items-center gap-1.5">
+                                <i data-lucide="link" class="w-4 h-4 text-emerald-600"></i>
+                                Conexión Directa con Enlace de Solo Lectura
+                            </h3>
+                            <span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Sin permisos de edición</span>
+                        </div>
+                        <p class="text-[11px] text-emerald-900 leading-relaxed">
+                            Ya está vinculado el enlace del formulario <b>Comuna 15 - 2026</b>. La app lee automáticamente la pestaña <b>Respuestas de formulario 1</b> y filtra por responsable:
+                        </p>
+                        <div class="space-y-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Enlace del Google Sheet (Lectura) o Web App</label>
+                                <input type="url" id="cfg-script-url" placeholder="https://docs.google.com/spreadsheets/d/.../edit?usp=sharing"
+                                    class="w-full px-3 py-2.5 bg-white border border-emerald-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Pestaña del Sheet</label>
+                                    <input type="text" id="cfg-sheet-name" value="Respuestas de formulario 1"
+                                        class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Filtrar Responsable</label>
+                                    <input type="text" id="cfg-modal-manager" value="JOSHUA"
+                                        class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-extrabold uppercase text-amber-900">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="saveScriptUrl()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs btn-press">
+                                Guardar y Cargar Datos
                             </button>
-                            <button onclick="syncFromGoogleSheet(true)" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <button onclick="syncFromGoogleSheet(true)" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 btn-press">
                                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                                Actualizar Ahora
+                                Sincronizar Ahora
                             </button>
                         </div>
                     </div>
 
-                    <!-- Código Apps Script -->
-                    <div class="bg-slate-900 text-slate-200 p-3.5 rounded-2xl space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-emerald-400">Código para Extensiones &gt; Apps Script</span>
-                            <button onclick="copyAppsScriptCode()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold rounded-lg flex items-center gap-1 active:scale-95 transition">
-                                <i data-lucide="copy" class="w-3 h-3"></i>
-                                Copiar Código
-                            </button>
-                        </div>
-                        <pre id="apps-script-code" class="text-[10px] font-mono text-slate-300 overflow-x-auto bg-slate-950 p-2.5 rounded-xl max-h-44 leading-relaxed">function doGet(e) {
+                    <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                        <summary class="text-xs font-bold text-slate-700 cursor-pointer flex items-center justify-between">
+                            <span>Opcional: Código Apps Script (si creas copia propia en Drive)</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                        </summary>
+                        <div class="mt-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] text-slate-500">Para sincronización en la nube desde tu propio Drive</span>
+                                <button onclick="copyAppsScriptCode()" class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-bold rounded-lg flex items-center gap-1 btn-press">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    Copiar
+                                </button>
+                            </div>
+                            <pre id="apps-script-code" class="text-[10px] font-mono text-slate-300 overflow-x-auto bg-slate-950 p-2.5 rounded-xl max-h-40 leading-relaxed">function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var mainSheet = ss.getSheets()[0];
+  var mainSheet = ss.getSheetByName('Respuestas de formulario 1') || ss.getSheets()[0];
   var rows = mainSheet.getDataRange().getValues();
   var headers = rows[0].map(function(h) { return String(h).trim().toLowerCase(); });
 
@@ -424,6 +537,7 @@
   var colTel = findCol(['teléfono', 'telefono']);
   var colComuna = findCol(['comuna']);
   var colGrupo = findCol(['grupo']);
+  var colPresupuesto = findCol(['presupuesto asignado']);
   var colReq = findCol(['requerimiento de inversión', 'requerimiento']);
 
   var colCot1 = findCol(['cotización 1', 'cotizacion 1']);
@@ -438,36 +552,20 @@
   var colDesc3 = findCol(['descripción de otras', 'descripcion de otras']);
   var colProv3 = colCot3 !== -1 ? colCot3 + 2 : -1;
 
-  // Leer estados guardados previamente en hoja auxiliar
-  var trackSheet = ss.getSheetByName('Seguimiento_Compras');
-  var savedMap = {};
-  if (trackSheet) {
-    var tRows = trackSheet.getDataRange().getValues();
-    for (var t = 1; t &lt; tRows.length; t++) {
-      savedMap[String(tRows[t][0])] = {
-        price: Number(tRows[t][1]) || 0,
-        status: Number(tRows[t][2]) || 1,
-        address: String(tRows[t][3] || ''),
-        phone: String(tRows[t][4] || ''),
-        notes: String(tRows[t][5] || ''),
-        docs: JSON.parse(tRows[t][6] || '{}')
-      };
-    }
-  }
-
   var items = [];
   var managerFilter = (e && e.parameter && e.parameter.manager) ? e.parameter.manager.toUpperCase() : 'JOSHUA';
 
   for (var i = 1; i &lt; rows.length; i++) {
     var r = rows[i];
     var encargado = colEncargado !== -1 ? String(r[colEncargado]).trim().toUpperCase() : '';
-    if (managerFilter && encargado.indexOf(managerFilter) === -1) continue;
+    if (managerFilter && managerFilter !== 'ALL' && encargado.indexOf(managerFilter) === -1) continue;
 
     var beneficiary = colNombre !== -1 ? String(r[colNombre]).trim() : '';
     var docNum = colDoc !== -1 ? String(r[colDoc]).trim() : '';
     var unit = colUnidad !== -1 ? String(r[colUnidad]).trim() : '';
     var benPhone = colTel !== -1 ? String(r[colTel]).trim() : '';
     var zone = (colComuna !== -1 ? String(r[colComuna]).trim() : '') + (colGrupo !== -1 && r[colGrupo] ? ' - ' + String(r[colGrupo]).trim() : '');
+    var budget = colPresupuesto !== -1 ? Number(String(r[colPresupuesto]).replace(/[^\d.]/g, '')) || 0 : 0;
     var reqLink = colReq !== -1 ? String(r[colReq]).trim() : '';
 
     var quotes = [
@@ -478,68 +576,53 @@
 
     quotes.forEach(function(q) {
       if (!q.link && !q.desc && !q.prov) return;
-      var itemId = 'row-' + (i + 1) + '-cot-' + q.idx;
-      var st = savedMap[itemId] || {};
+      var itemId = 'sheet-' + (i + 1) + '-cot-' + q.idx;
       items.push({
         id: itemId,
+        manager: encargado || managerFilter || 'JOSHUA',
         routeOrder: items.length + 1,
         beneficiary: beneficiary,
         docNumber: docNum,
         unit: unit,
         benPhone: benPhone,
         zone: zone,
+        budget: budget,
         product: q.desc || ('Cotización ' + q.idx),
         supplier: q.prov || 'Proveedor por definir',
-        price: st.price || 0,
-        status: st.status || 1,
-        address: st.address || q.prov || '',
+        price: 0,
+        status: 1,
+        address: q.prov || '',
         contact: '',
-        phone: st.phone || '',
+        phone: '',
         reqLink: reqLink,
         quoteLink: q.link,
-        notes: st.notes || '',
-        docs: st.docs || { rut: false, quote: !!q.link, retention: false, bank: false, receipt: false, invoice: false }
+        notes: '',
+        docs: { rut: false, quote: !!q.link, retention: false, bank: false, receipt: false, invoice: false }
       });
     });
   }
 
   return ContentService.createTextOutput(JSON.stringify({ status: 'ok', items: items }))
     .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  var payload = JSON.parse(e.postData.contents);
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var trackSheet = ss.getSheetByName('Seguimiento_Compras') || ss.insertSheet('Seguimiento_Compras');
-  trackSheet.clearContents();
-  trackSheet.appendRow(['ID', 'Precio', 'Estado', 'Direccion', 'Tel_Proveedor', 'Notas', 'Checklist_JSON', 'Beneficiario', 'Unidad', 'Proveedor', 'Producto']);
-  (payload.items || []).forEach(function(item) {
-    trackSheet.appendRow([
-      item.id, item.price, item.status, item.address || '', item.phone || '',
-      item.notes || '', JSON.stringify(item.docs || {}),
-      item.beneficiary || '', item.unit || '', item.supplier || '', item.product || ''
-    ]);
-  });
-  return ContentService.createTextOutput(JSON.stringify({ status: 'saved' }))
-    .setMimeType(ContentService.MimeType.JSON);
 }</pre>
-                    </div>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- PESTAÑA 2: PEGAR FILAS DIRECTO DEL EXCEL -->
                 <div id="tab-content-paste" class="hidden space-y-4">
                     <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl space-y-3">
                         <h3 class="font-bold text-slate-900 text-xs">Pega una o varias filas copiadas directo de tu Excel</h3>
-                        <p class="text-[11px] text-slate-600">La app detecta automáticamente las columnas de tu formato (Encargado, Beneficiario, Unidad, Comuna, Links de Drive, Cotización 1, Cotización 2 y Proveedores):</p>
+                        <p class="text-[11px] text-slate-600">Detecta automáticamente Encargado, Beneficiario, Unidad, Comuna, Presupuesto, Links de Drive, Cotización 1, Cotización 2, Otras Cotizaciones y Proveedores:</p>
                         
                         <textarea id="paste-excel-area" rows="5" placeholder="Copia las filas de tu Excel (Ctrl+C) y pégalas aquí (Ctrl+V)..."
                             class="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:border-emerald-500"></textarea>
 
                         <div class="flex gap-2">
-                            <button onclick="parsePastedProjectRows(false)" class="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs active:scale-95 transition">
+                            <button onclick="parsePastedProjectRows(false)" class="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs btn-press">
                                 Importar y Sumar
                             </button>
-                            <button onclick="parsePastedProjectRows(true)" class="px-3.5 py-3 bg-rose-100 text-rose-700 font-bold rounded-xl text-xs active:scale-95 transition">
+                            <button onclick="parsePastedProjectRows(true)" class="px-3.5 py-3 bg-rose-100 text-rose-700 font-bold rounded-xl text-xs btn-press">
                                 Reemplazar Todo
                             </button>
                         </div>
@@ -558,7 +641,7 @@ function doPost(e) {
                 id: 1,
                 short: "Por Cotizar/RUT",
                 label: "1. Revisando Cotización / RUT",
-                badgeBg: "bg-slate-200 text-slate-800 border-slate-300",
+                badgeBg: "bg-slate-200/90 text-slate-800 border-slate-300",
                 cardBorder: "border-l-slate-400",
                 nextAction: "Pasar a Contadora →"
             },
@@ -606,21 +689,25 @@ function doPost(e) {
         ];
 
         // =========================================================================
-        // CONTACTOS FIJOS PRECONFIGURADOS (SIN REGISTROS DE PERSONAS PRECARGADOS)
+        // CONFIGURACIÓN PREDETERMINADA CON ENLACE DE SOLO LECTURA DEL PROYECTO
         // =========================================================================
+        const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1ImJEmEAvYg8LiroR6JCpXAjdeBLKm5XH4aiigunMB5Q/edit?usp=sharing";
         const DEFAULT_CONFIG = {
             accountantPhone: "+57 317 7757687",
             paymentsPhone: "+57 324 2965602",
             managerName: "JOSHUA",
-            scriptUrl: ""
+            scriptUrl: DEFAULT_SHEET_URL,
+            sheetName: "Respuestas de formulario 1"
         };
 
         let items = [];
+        let deletedIds = new Set();
         let selectedIds = new Set();
         let pendingDeleteAction = null;
         let config = { ...DEFAULT_CONFIG };
         let currentFilter = "ALL";
-        let sortBy = "supplier"; // Por defecto agrupa por proveedor para optimizar ruta en calle
+        let activeManagerFilter = "JOSHUA";
+        let sortBy = "route";
         let dbInstance = null;
 
         // =========================================================================
@@ -722,17 +809,19 @@ function doPost(e) {
             await initFilesDB();
             loadData();
             updateSyncButtonVisibility();
+            populateManagerDropdown();
             renderFilterTabs();
             renderList();
             lucide.createIcons();
 
             if (config.scriptUrl) {
-                syncFromGoogleSheet(false);
+                syncFromGoogleSheet(items.length === 0);
             }
         };
 
         function loadData() {
             const savedItems = localStorage.getItem("compras_calle_items_v2");
+            const savedDeleted = localStorage.getItem("compras_calle_deleted_v2");
             const savedConfig = localStorage.getItem("compras_calle_config_v2");
 
             if (savedItems) {
@@ -746,7 +835,15 @@ function doPost(e) {
                 items = [];
             }
 
-            // Limpiar selecciones huérfanas
+            if (savedDeleted) {
+                try {
+                    const parsedDel = JSON.parse(savedDeleted);
+                    deletedIds = new Set(Array.isArray(parsedDel) ? parsedDel : []);
+                } catch (e) {
+                    deletedIds = new Set();
+                }
+            }
+
             const validIds = new Set(items.map(i => i.id));
             selectedIds = new Set([...selectedIds].filter(id => validIds.has(id)));
 
@@ -754,6 +851,7 @@ function doPost(e) {
                 try {
                     const parsed = JSON.parse(savedConfig);
                     config = { ...DEFAULT_CONFIG, ...parsed };
+                    if (!config.scriptUrl) config.scriptUrl = DEFAULT_SHEET_URL;
                 } catch (e) {
                     config = { ...DEFAULT_CONFIG };
                 }
@@ -761,20 +859,357 @@ function doPost(e) {
                 config = { ...DEFAULT_CONFIG };
                 localStorage.setItem("compras_calle_config_v2", JSON.stringify(config));
             }
+
+            activeManagerFilter = (config.managerName || "JOSHUA").toUpperCase();
         }
 
         function saveToStorage(pushCloud = true) {
             localStorage.setItem("compras_calle_items_v2", JSON.stringify(items));
+            localStorage.setItem("compras_calle_deleted_v2", JSON.stringify([...deletedIds]));
+            populateManagerDropdown();
             updateDashboard();
-            if (pushCloud && config.scriptUrl) {
+            if (pushCloud && config.scriptUrl && !extractGoogleSheetId(config.scriptUrl)) {
                 pushToGoogleSheet();
             }
         }
 
         function updateSyncButtonVisibility() {
             const btn = document.getElementById("btn-quick-sync");
-            if (config.scriptUrl) btn.classList.remove("hidden");
-            else btn.classList.add("hidden");
+            const pill = document.getElementById("sync-status-pill");
+            if (config.scriptUrl) {
+                btn.classList.remove("hidden");
+                pill.textContent = extractGoogleSheetId(config.scriptUrl) ? "Sheet Lectura" : "Web App";
+                pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+            } else {
+                btn.classList.add("hidden");
+                pill.textContent = "Local";
+                pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700/70 text-slate-300 border border-slate-600";
+            }
+        }
+
+        function populateManagerDropdown() {
+            const select = document.getElementById("manager-filter-select");
+            if (!select) return;
+            const managersSet = new Set(["JOSHUA"]);
+            if (config.managerName && config.managerName !== "ALL") {
+                managersSet.add(config.managerName.toUpperCase());
+            }
+            items.forEach(it => {
+                if (it.manager && it.manager.trim()) {
+                    managersSet.add(it.manager.trim().toUpperCase());
+                }
+            });
+
+            const currentVal = activeManagerFilter || "JOSHUA";
+            const optionsHtml = [...managersSet].sort().map(m =>
+                `<option value="${m}">👤 ${m}</option>`
+            ).join("") + `<option value="ALL">👥 Todos (${items.length})</option>`;
+
+            select.innerHTML = optionsHtml;
+            select.value = [...managersSet, "ALL"].includes(currentVal) ? currentVal : "JOSHUA";
+        }
+
+        function onHeaderManagerChange() {
+            const select = document.getElementById("manager-filter-select");
+            activeManagerFilter = select.value;
+            renderList();
+        }
+
+        // =========================================================================
+        // LECTURA DIRECTA DESDE GOOGLE SHEETS (SOLO LECTURA VIA GVIZ JSONP)
+        // =========================================================================
+        function extractGoogleSheetId(url) {
+            if (!url) return null;
+            const match = String(url).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            return match ? match[1] : null;
+        }
+
+        function fetchGoogleSheetGviz(sheetId, sheetName) {
+            return new Promise((resolve, reject) => {
+                const cbName = "gvizCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                const script = document.createElement("script");
+                let finished = false;
+
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                };
+
+                const timer = setTimeout(() => {
+                    if (finished) return;
+                    finished = true;
+                    cleanup();
+                    reject(new Error("Tiempo de espera agotado leyendo el Google Sheet."));
+                }, 14000);
+
+                window[cbName] = function (response) {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    if (!response || response.status === "error" || !response.table) {
+                        reject(new Error("No se pudo leer la hoja. Verifica que el enlace sea público o de lectura abierta."));
+                        return;
+                    }
+                    resolve(response.table);
+                };
+
+                const encodedSheet = encodeURIComponent(sheetName || "Respuestas de formulario 1");
+                const tqx = encodeURIComponent(`out:json;responseHandler:${cbName}`);
+                script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=${encodedSheet}&tqx=${tqx}`;
+                script.onerror = () => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    reject(new Error("Error de red al conectar con Google Sheets."));
+                };
+                document.head.appendChild(script);
+            });
+        }
+
+        function parseCurrencyNumber(rawVal) {
+            if (rawVal === null || rawVal === undefined || rawVal === "") return 0;
+            if (typeof rawVal === "number") return isFinite(rawVal) ? rawVal : 0;
+            const cleaned = String(rawVal).replace(/[^\d.,-]/g, "").replace(/\./g, "").replace(",", ".");
+            const num = parseFloat(cleaned);
+            return isFinite(num) ? num : 0;
+        }
+
+        function mapGvizTableToItems(table, managerFilter) {
+            const cols = (table.cols || []).map(c => String(c.label || "").trim());
+            const rows = table.rows || [];
+
+            // Detectar si los encabezados vinieron en cols[].label o en la primera fila de datos
+            let headerRowIndex = -1;
+            let headers = cols.map(h => h.toLowerCase());
+            if (!headers.some(h => h.includes("encargado") || h.includes("nombre completo"))) {
+                for (let r = 0; r < Math.min(rows.length, 5); r++) {
+                    const candidate = (rows[r].c || []).map(cell => String((cell && (cell.f || cell.v)) || "").trim().toLowerCase());
+                    if (candidate.some(h => h.includes("encargado") || h.includes("nombre completo"))) {
+                        headers = candidate;
+                        headerRowIndex = r;
+                        break;
+                    }
+                }
+            }
+
+            const findCol = (keywords, startFrom = 0) => {
+                for (let c = startFrom; c < headers.length; c++) {
+                    for (let k = 0; k < keywords.length; k++) {
+                        if (headers[c].includes(keywords[k])) return c;
+                    }
+                }
+                return -1;
+            };
+
+            const colEncargado = findCol(["encargado"]);
+            const colObservaciones = findCol(["observaciones"]);
+            const colNombre = findCol(["nombre completo"]);
+            const colDoc = findCol(["número de documento", "numero de documento"]);
+            const colUnidad = findCol(["unidad productiva"]);
+            const colTel = findCol(["teléfono", "telefono"]);
+            const colComuna = findCol(["comuna"]);
+            const colGrupo = findCol(["grupo"]);
+            const colPresupuesto = findCol(["presupuesto asignado"]);
+            const colReq = findCol(["requerimiento de inversión", "requerimiento"]);
+
+            const colCot1 = findCol(["cotización 1", "cotizacion 1"]);
+            const colDesc1 = findCol(["descripción de la cotización 1", "descripcion de la cotizacion 1"]);
+            const colProv1 = colCot1 !== -1 ? findCol(["proveedor"], colCot1) : -1;
+
+            const colCot2 = findCol(["cotización 2", "cotizacion 2"]);
+            const colDesc2 = findCol(["descripción de cotización 2", "descripcion de cotizacion 2", "descripción de la cotización 2"]);
+            const colProv2 = colCot2 !== -1 ? findCol(["proveedor"], colCot2) : -1;
+
+            const colCot3 = findCol(["otras cotizaciones"]);
+            const colDesc3 = findCol(["descripción de otras", "descripcion de otras"]);
+            const colProv3 = colCot3 !== -1 ? findCol(["proveedor"], colCot3) : -1;
+
+            const getCellText = (cells, idx) => {
+                if (idx < 0 || !cells || !cells[idx]) return "";
+                const cell = cells[idx];
+                if (cell.v === null || cell.v === undefined) return "";
+                return String(cell.f !== undefined && cell.f !== null ? cell.f : cell.v).trim();
+            };
+
+            const getCellRaw = (cells, idx) => {
+                if (idx < 0 || !cells || !cells[idx]) return "";
+                const cell = cells[idx];
+                return cell.v !== null && cell.v !== undefined ? cell.v : "";
+            };
+
+            const normalizedFilter = (managerFilter || "").trim().toUpperCase();
+            const parsed = [];
+
+            for (let i = headerRowIndex + 1; i < rows.length; i++) {
+                const cells = rows[i].c || [];
+                const encargadoRaw = getCellText(cells, colEncargado).toUpperCase();
+                if (normalizedFilter && normalizedFilter !== "ALL") {
+                    if (!encargadoRaw.includes(normalizedFilter)) continue;
+                }
+
+                const beneficiary = getCellText(cells, colNombre);
+                const docNum = getCellText(cells, colDoc);
+                const unit = getCellText(cells, colUnidad);
+                const benPhone = getCellText(cells, colTel);
+                const comuna = getCellText(cells, colComuna);
+                const grupo = getCellText(cells, colGrupo);
+                const zone = [comuna, grupo].filter(Boolean).join(" - ");
+                const budget = parseCurrencyNumber(getCellRaw(cells, colPresupuesto) || getCellText(cells, colPresupuesto));
+                const reqLink = getCellText(cells, colReq);
+                const obs = getCellText(cells, colObservaciones);
+
+                const quotes = [
+                    { idx: 1, link: getCellText(cells, colCot1), desc: getCellText(cells, colDesc1), prov: getCellText(cells, colProv1) },
+                    { idx: 2, link: getCellText(cells, colCot2), desc: getCellText(cells, colDesc2), prov: getCellText(cells, colProv2) },
+                    { idx: 3, link: getCellText(cells, colCot3), desc: getCellText(cells, colDesc3), prov: getCellText(cells, colProv3) }
+                ];
+
+                const validQuotes = quotes.filter(q => q.link || q.desc || q.prov);
+                if (validQuotes.length === 0 && (beneficiary || unit)) {
+                    const itemId = `sheet-row-${i + 2}-cot-1`;
+                    parsed.push({
+                        id: itemId,
+                        source: "sheet",
+                        manager: encargadoRaw || "SIN ASIGNAR",
+                        routeOrder: parsed.length + 1,
+                        beneficiary,
+                        docNumber: docNum,
+                        unit,
+                        benPhone,
+                        zone,
+                        budget,
+                        product: "Pendiente definir cotización",
+                        supplier: "Proveedor por definir",
+                        price: 0,
+                        status: 1,
+                        address: "",
+                        contact: "",
+                        phone: "",
+                        reqLink,
+                        quoteLink: "",
+                        notes: obs,
+                        docs: { rut: false, quote: false, retention: false, bank: false, receipt: false, invoice: false }
+                    });
+                } else {
+                    validQuotes.forEach(q => {
+                        const itemId = `sheet-row-${i + 2}-cot-${q.idx}`;
+                        parsed.push({
+                            id: itemId,
+                            source: "sheet",
+                            manager: encargadoRaw || "SIN ASIGNAR",
+                            routeOrder: parsed.length + 1,
+                            beneficiary,
+                            docNumber: docNum,
+                            unit,
+                            benPhone,
+                            zone,
+                            budget,
+                            product: q.desc || `Cotización ${q.idx}`,
+                            supplier: q.prov || "Proveedor por definir",
+                            price: 0,
+                            status: 1,
+                            address: q.prov || "",
+                            contact: "",
+                            phone: "",
+                            reqLink,
+                            quoteLink: q.link,
+                            notes: obs,
+                            docs: { rut: false, quote: !!q.link, retention: false, bank: false, receipt: false, invoice: false }
+                        });
+                    });
+                }
+            }
+
+            return parsed;
+        }
+
+        // =========================================================================
+        // SINCRONIZACIÓN CON GOOGLE SHEETS (LECTURA DIRECTA O WEB APP)
+        // =========================================================================
+        async function syncFromGoogleSheet(notify = true) {
+            if (!config.scriptUrl) return;
+            const btn = document.getElementById("btn-quick-sync");
+            if (btn) btn.classList.add("animate-spin");
+
+            try {
+                const sheetId = extractGoogleSheetId(config.scriptUrl);
+                let remoteItems = [];
+
+                if (sheetId) {
+                    const table = await fetchGoogleSheetGviz(sheetId, config.sheetName || "Respuestas de formulario 1");
+                    remoteItems = mapGvizTableToItems(table, config.managerName || "JOSHUA");
+                } else {
+                    const sep = config.scriptUrl.includes("?") ? "&" : "?";
+                    const url = `${config.scriptUrl}${sep}manager=${encodeURIComponent(config.managerName || "JOSHUA")}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data && data.status === "ok" && Array.isArray(data.items)) {
+                        remoteItems = data.items;
+                    }
+                }
+
+                const localMap = {};
+                const manualItems = [];
+                items.forEach(it => {
+                    localMap[it.id] = it;
+                    if (!it.id.startsWith("sheet-") && !it.id.startsWith("row-")) {
+                        manualItems.push(it);
+                    }
+                });
+
+                const mergedRemote = remoteItems
+                    .filter(remote => !deletedIds.has(remote.id))
+                    .map(remote => {
+                        const loc = localMap[remote.id];
+                        if (loc) {
+                            return {
+                                ...remote,
+                                manager: loc.manager || remote.manager,
+                                routeOrder: loc.routeOrder || remote.routeOrder,
+                                price: Number(loc.price) > 0 ? loc.price : remote.price,
+                                status: Math.max(Number(remote.status) || 1, Number(loc.status) || 1),
+                                address: loc.address || remote.address,
+                                contact: loc.contact || remote.contact,
+                                phone: loc.phone || remote.phone,
+                                benPhone: loc.benPhone || remote.benPhone,
+                                notes: loc.notes || remote.notes,
+                                docs: { ...remote.docs, ...loc.docs }
+                            };
+                        }
+                        return remote;
+                    });
+
+                items = [...mergedRemote, ...manualItems];
+
+                const validIds = new Set(items.map(i => i.id));
+                selectedIds = new Set([...selectedIds].filter(id => validIds.has(id)));
+
+                localStorage.setItem("compras_calle_items_v2", JSON.stringify(items));
+                populateManagerDropdown();
+                renderList();
+                if (notify) {
+                    const labelResp = config.managerName ? ` de ${config.managerName}` : "";
+                    showToast(`Sincronizadas ${mergedRemote.length} compras${labelResp}`, "success");
+                }
+            } catch (err) {
+                if (notify) showToast(err.message || "Error leyendo Google Sheet.");
+            } finally {
+                if (btn) btn.classList.remove("animate-spin");
+            }
+        }
+
+        async function pushToGoogleSheet() {
+            if (!config.scriptUrl || extractGoogleSheetId(config.scriptUrl)) return;
+            try {
+                await fetch(config.scriptUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ items: items })
+                });
+            } catch (err) {}
         }
 
         // =========================================================================
@@ -782,19 +1217,26 @@ function doPost(e) {
         // =========================================================================
         function getFilteredSortedItems() {
             const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
+            const mgrFilter = (activeManagerFilter || "ALL").toUpperCase();
 
             let filtered = items.filter(item => {
+                const matchManager = mgrFilter === "ALL" || !item.manager || item.manager.toUpperCase().includes(mgrFilter);
                 const matchStatus = currentFilter === "ALL" || String(item.status) === String(currentFilter);
                 const matchQuery = !query || 
                     (item.product && item.product.toLowerCase().includes(query)) ||
                     (item.supplier && item.supplier.toLowerCase().includes(query)) ||
                     (item.beneficiary && item.beneficiary.toLowerCase().includes(query)) ||
+                    (item.docNumber && item.docNumber.toLowerCase().includes(query)) ||
                     (item.unit && item.unit.toLowerCase().includes(query)) ||
-                    (item.zone && item.zone.toLowerCase().includes(query));
-                return matchStatus && matchQuery;
+                    (item.zone && item.zone.toLowerCase().includes(query)) ||
+                    (item.phone && item.phone.toLowerCase().includes(query)) ||
+                    (item.benPhone && item.benPhone.toLowerCase().includes(query)) ||
+                    (item.notes && item.notes.toLowerCase().includes(query));
+                return matchManager && matchStatus && matchQuery;
             });
 
             filtered.sort((a, b) => {
+                if (sortBy === "route") return (Number(a.routeOrder) || 999) - (Number(b.routeOrder) || 999);
                 if (sortBy === "supplier") return (a.supplier || "").localeCompare(b.supplier || "");
                 if (sortBy === "zone") return (a.zone || "").localeCompare(b.zone || "");
                 return (Number(a.status) || 1) - (Number(b.status) || 1);
@@ -878,10 +1320,11 @@ function doPost(e) {
             const label = target.unit || target.product || target.supplier || "esta compra";
             openConfirmDeleteModal({
                 title: "Borrar registro",
-                desc: `Se eliminará "${label}" de tu lista de compras. Esta acción no se puede deshacer.`,
+                desc: `Se eliminará "${label}" de tu lista de compras.`,
                 defaultPurgeVault: true,
                 actionFn: async (purgeVault) => {
                     if (purgeVault) await deleteItemFilesFromVault(itemId);
+                    deletedIds.add(itemId);
                     items = items.filter(i => i.id !== itemId);
                     selectedIds.delete(itemId);
                     if (document.getElementById("item-id").value === itemId) {
@@ -909,6 +1352,7 @@ function doPost(e) {
                     if (purgeVault) {
                         await Promise.all(idsToDelete.map(id => deleteItemFilesFromVault(id)));
                     }
+                    idsToDelete.forEach(id => deletedIds.add(id));
                     const idSet = new Set(idsToDelete);
                     items = items.filter(i => !idSet.has(i.id));
                     idsToDelete.forEach(id => selectedIds.delete(id));
@@ -932,6 +1376,7 @@ function doPost(e) {
                 actionFn: async (purgeVault) => {
                     if (purgeVault) await clearAllFilesFromVault();
                     items = [];
+                    deletedIds.clear();
                     selectedIds.clear();
                     saveToStorage();
                     renderList();
@@ -941,67 +1386,45 @@ function doPost(e) {
         }
 
         // =========================================================================
-        // SINCRONIZACIÓN CON GOOGLE SHEETS
+        // PARSER TSV ROBUSTO PARA FILAS COPIADAS DEL EXCEL (SOPORTA SALTOS DE LÍNEA)
         // =========================================================================
-        async function syncFromGoogleSheet(notify = true) {
-            if (!config.scriptUrl) return;
-            const btn = document.getElementById("btn-quick-sync");
-            if (btn) btn.classList.add("animate-spin");
+        function parseTSVWithQuotes(text) {
+            const rows = [];
+            let row = [];
+            let field = "";
+            let inQuotes = false;
 
-            try {
-                const sep = config.scriptUrl.includes("?") ? "&" : "?";
-                const url = `${config.scriptUrl}${sep}manager=${encodeURIComponent(config.managerName || "JOSHUA")}`;
-                const res = await fetch(url);
-                const data = await res.json();
-                if (data && data.status === "ok" && Array.isArray(data.items)) {
-                    const localMap = {};
-                    items.forEach(it => { localMap[it.id] = it; });
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
 
-                    items = data.items.map(remote => {
-                        const loc = localMap[remote.id];
-                        if (loc) {
-                            return {
-                                ...remote,
-                                price: remote.price || loc.price,
-                                status: Math.max(remote.status || 1, loc.status || 1),
-                                address: remote.address || loc.address,
-                                phone: remote.phone || loc.phone,
-                                notes: remote.notes || loc.notes,
-                                docs: { ...remote.docs, ...loc.docs }
-                            };
-                        }
-                        return remote;
-                    });
-
-                    const validIds = new Set(items.map(i => i.id));
-                    selectedIds = new Set([...selectedIds].filter(id => validIds.has(id)));
-
-                    localStorage.setItem("compras_calle_items_v2", JSON.stringify(items));
-                    renderList();
-                    if (notify) showToast(`Sincronizadas ${items.length} cotizaciones de ${config.managerName}`, "success");
+                if (ch === '"') {
+                    if (inQuotes && next === '"') {
+                        field += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === "\t" && !inQuotes) {
+                    row.push(field.trim());
+                    field = "";
+                } else if ((ch === "\n" || (ch === "\r" && next === "\n")) && !inQuotes) {
+                    if (ch === "\r") i++;
+                    row.push(field.trim());
+                    if (row.some(c => c.length > 0)) rows.push(row);
+                    row = [];
+                    field = "";
+                } else {
+                    field += ch;
                 }
-            } catch (err) {
-                if (notify) showToast("Error leyendo Google Sheet. Verifica la URL de Apps Script.");
-            } finally {
-                if (btn) btn.classList.remove("animate-spin");
             }
+            if (field.length > 0 || row.length > 0) {
+                row.push(field.trim());
+                if (row.some(c => c.length > 0)) rows.push(row);
+            }
+            return rows;
         }
 
-        async function pushToGoogleSheet() {
-            if (!config.scriptUrl) return;
-            try {
-                await fetch(config.scriptUrl, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ items: items })
-                });
-            } catch (err) {}
-        }
-
-        // =========================================================================
-        // PARSER DIRECTO PARA FILAS COPIADAS DEL EXCEL DE UNIDADES PRODUCTIVAS
-        // =========================================================================
         function parsePastedProjectRows(replaceAll) {
             const raw = document.getElementById("paste-excel-area").value.trim();
             if (!raw) {
@@ -1009,49 +1432,60 @@ function doPost(e) {
                 return;
             }
 
-            const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (replaceAll && items.length > 0) {
+                if (!confirm("¿Seguro que deseas reemplazar todos los registros actuales con las filas pegadas?")) {
+                    return;
+                }
+            }
+
+            const rows = parseTSVWithQuotes(raw);
             const parsedItems = [];
             const targetManager = (config.managerName || "JOSHUA").toUpperCase();
 
-            lines.forEach((line, idx) => {
-                const cols = line.split("\t").map(c => c.trim());
+            rows.forEach((cols, idx) => {
                 if (cols.some(c => c.toLowerCase().includes("nombre completo") || c.toLowerCase().includes("unidad productiva"))) {
                     return;
                 }
-                const col0Upper = (cols[0] || "").toUpperCase();
-                const hasLeadingCols = cols[0] === "" || /^\d{1,2}\/\d{1,2}\/\d{4}/.test(cols[1] || "");
-                const offset = hasLeadingCols ? 0 : -2;
+                // Detectar offset según el esquema de Formulario Comuna 15 (A:Column 26, B:ENTREGA, C:ENCARGADO...)
+                let encIdx = cols.findIndex((c, i) => i <= 4 && /^(JOSHUA|LORENA|JOSE|JORGE|ANGELO|DIANA|MARIANA|MEL|JUAN|CESAR|JAVIER)/i.test(c));
+                if (encIdx === -1) encIdx = 2;
+                const offset = encIdx - 2;
 
-                const manager = (cols[2 + offset] || col0Upper).toUpperCase();
-                if (manager && targetManager && !manager.includes(targetManager) && cols.length > 8) {
+                const manager = (cols[2 + offset] || "").toUpperCase();
+                if (manager && targetManager && targetManager !== "ALL" && !manager.includes(targetManager) && cols.length > 8) {
                     return;
                 }
 
-                const beneficiary = cols[3 + offset] || "";
-                const docNum = cols[5 + offset] || "";
-                const unit = cols[7 + offset] || "";
-                const benPhone = cols[8 + offset] || "";
-                const comuna = cols[10 + offset] || "";
-                const grupo = cols[11 + offset] || "";
+                const obs = cols[3 + offset] || "";
+                const beneficiary = cols[4 + offset] || "";
+                const docNum = cols[6 + offset] || "";
+                const unit = cols[8 + offset] || "";
+                const benPhone = cols[9 + offset] || "";
+                const comuna = cols[11 + offset] || "";
+                const grupo = cols[12 + offset] || "";
                 const zone = [comuna, grupo].filter(Boolean).join(" - ");
-                const reqLink = cols[13 + offset] || "";
+                const budget = parseCurrencyNumber(cols[14 + offset] || "");
+                const reqLink = cols[15 + offset] || "";
 
                 const quotes = [
-                    { num: 1, link: cols[14 + offset] || "", desc: cols[15 + offset] || "", prov: cols[16 + offset] || "" },
-                    { num: 2, link: cols[18 + offset] || "", desc: cols[19 + offset] || "", prov: cols[20 + offset] || "" },
-                    { num: 3, link: cols[22 + offset] || "", desc: cols[23 + offset] || "", prov: cols[24 + offset] || "" }
+                    { num: 1, link: cols[16 + offset] || "", desc: cols[17 + offset] || "", prov: cols[18 + offset] || "" },
+                    { num: 2, link: cols[20 + offset] || "", desc: cols[21 + offset] || "", prov: cols[22 + offset] || "" },
+                    { num: 3, link: cols[24 + offset] || "", desc: cols[25 + offset] || "", prov: cols[26 + offset] || "" }
                 ];
 
                 quotes.forEach(q => {
                     if (!q.link && !q.desc && !q.prov) return;
                     parsedItems.push({
                         id: `imp-${Date.now()}-${idx}-${q.num}`,
+                        source: "paste",
+                        manager: manager || targetManager || "JOSHUA",
                         routeOrder: parsedItems.length + 1,
                         beneficiary,
                         docNumber: docNum,
                         unit,
                         benPhone,
                         zone,
+                        budget,
                         product: q.desc || `Cotización ${q.num}`,
                         supplier: q.prov || "Proveedor por definir",
                         price: 0,
@@ -1061,20 +1495,21 @@ function doPost(e) {
                         phone: "",
                         reqLink,
                         quoteLink: q.link,
-                        notes: "",
+                        notes: obs,
                         docs: { rut: false, quote: !!q.link, retention: false, bank: false, receipt: false, invoice: false }
                     });
                 });
             });
 
             if (parsedItems.length === 0) {
-                showToast("No se encontraron cotizaciones válidas en el texto pegado.");
+                showToast("No se encontraron cotizaciones válidas para el responsable seleccionado.");
                 return;
             }
 
             if (replaceAll) {
                 items = parsedItems;
                 selectedIds.clear();
+                deletedIds.clear();
             } else {
                 items = [...items, ...parsedItems];
             }
@@ -1082,7 +1517,7 @@ function doPost(e) {
             saveToStorage();
             closeModal("excel-modal");
             renderList();
-            showToast(`Se cargaron ${parsedItems.length} cotizaciones listas para gestionar`, "success");
+            showToast(`Se cargaron ${parsedItems.length} cotizaciones`, "success");
         }
 
         // =========================================================================
@@ -1099,21 +1534,25 @@ function doPost(e) {
         function showToast(message, type = "dark") {
             const container = document.getElementById("toast-container");
             const toast = document.createElement("div");
-            const bg = type === "success" ? "bg-emerald-600" : "bg-slate-900";
-            toast.className = `${bg} text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl toast-enter text-center`;
+            const bg = type === "success" ? "bg-emerald-600" : (type === "warn" ? "bg-amber-600" : "bg-slate-900");
+            toast.className = `${bg} text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl toast-enter text-center border border-white/10`;
             toast.textContent = message;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = "0";
                 toast.style.transition = "opacity 0.3s";
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
         function cleanPhoneCO(phone) {
             if (!phone) return "";
-            let digits = String(phone).replace(/\D/g, "");
-            if (digits.length === 10 && digits.startsWith("3")) return "57" + digits;
+            const parts = String(phone).split(/[\s\/,;-]+/).map(p => p.replace(/\D/g, "")).filter(p => p.length >= 7);
+            if (parts.length === 0) return "";
+            let digits = parts[0];
+            if (digits.startsWith("57") && digits.length >= 12) return digits;
+            if (digits.length === 10 && (digits.startsWith("3") || digits.startsWith("60"))) return "57" + digits;
+            if (digits.length === 7) return "57602" + digits;
             return digits;
         }
 
@@ -1122,7 +1561,12 @@ function doPost(e) {
             let paidTotal = 0;
             let missingInvoices = 0;
 
-            items.forEach(item => {
+            const mgrFilter = (activeManagerFilter || "ALL").toUpperCase();
+            const visibleItems = items.filter(item =>
+                mgrFilter === "ALL" || !item.manager || item.manager.toUpperCase().includes(mgrFilter)
+            );
+
+            visibleItems.forEach(item => {
                 const price = Number(item.price) || 0;
                 total += price;
                 if (item.status >= 4) paidTotal += price;
@@ -1136,8 +1580,13 @@ function doPost(e) {
 
         function renderFilterTabs() {
             const tabsContainer = document.getElementById("filter-tabs");
-            const counts = { ALL: items.length, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-            items.forEach(i => { if (counts[i.status] !== undefined) counts[i.status]++; });
+            const mgrFilter = (activeManagerFilter || "ALL").toUpperCase();
+            const mgrItems = items.filter(item =>
+                mgrFilter === "ALL" || !item.manager || item.manager.toUpperCase().includes(mgrFilter)
+            );
+
+            const counts = { ALL: mgrItems.length, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            mgrItems.forEach(i => { if (counts[i.status] !== undefined) counts[i.status]++; });
 
             const tabs = [
                 { id: "ALL", label: `Todos (${counts.ALL})` },
@@ -1152,7 +1601,7 @@ function doPost(e) {
                 const active = String(currentFilter) === String(t.id);
                 const cls = active 
                     ? "bg-emerald-500 text-slate-950 font-extrabold shadow-sm" 
-                    : "bg-slate-800/80 text-slate-300 font-medium hover:bg-slate-800";
+                    : "bg-slate-800/85 text-slate-300 font-medium hover:bg-slate-800";
                 return `<button onclick="setFilter('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${cls}">${t.label}</button>`;
             }).join("");
         }
@@ -1164,8 +1613,8 @@ function doPost(e) {
         }
 
         function toggleSort() {
-            const order = ["supplier", "zone", "status"];
-            const labels = { supplier: "Proveedor", zone: "Comuna", status: "Estado" };
+            const order = ["route", "supplier", "zone", "status"];
+            const labels = { route: "Ruta", supplier: "Proveedor", zone: "Comuna", status: "Estado" };
             sortBy = order[(order.indexOf(sortBy) + 1) % order.length];
             document.getElementById("sort-label").textContent = labels[sortBy];
             renderList();
@@ -1190,29 +1639,29 @@ function doPost(e) {
             if (filtered.length === 0) {
                 const isEmpty = items.length === 0 && !query && currentFilter === "ALL";
                 container.innerHTML = isEmpty ? `
-                    <div class="bg-white rounded-3xl p-6 text-center border border-slate-200 shadow-sm mt-4 space-y-4">
-                        <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto text-emerald-600">
+                    <div class="bg-white rounded-3xl p-6 text-center border border-slate-200 card-elevated mt-4 space-y-4">
+                        <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto text-emerald-600 border border-emerald-200/70">
                             <i data-lucide="file-spreadsheet" class="w-7 h-7"></i>
                         </div>
                         <div>
-                            <h3 class="font-extrabold text-base text-slate-900 mb-1">Lista vacía — Carga tus compras</h3>
-                            <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">Vincula tu Google Sheet, pega filas copiadas de Excel o agrega un registro manual para comenzar.</p>
+                            <h3 class="font-extrabold text-base text-slate-900 mb-1">Carga las asignaciones de ${config.managerName || "JOSHUA"}</h3>
+                            <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">Sincroniza directamente desde el Google Sheet del proyecto (solo lectura) o agrega un registro manual.</p>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2 justify-center">
-                            <button onclick="openExcelModal()" class="px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 active:scale-95 transition">
-                                <i data-lucide="link" class="w-4 h-4 text-emerald-400"></i>
-                                <span>Vincular Google Sheet / Pegar Filas</span>
+                            <button onclick="syncFromGoogleSheet(true)" class="px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 btn-press shadow">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                <span>Cargar desde Google Sheet</span>
                             </button>
-                            <button onclick="openItemModal()" class="px-4 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs rounded-xl border border-emerald-200 flex items-center justify-center gap-2 active:scale-95 transition">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            <button onclick="openItemModal()" class="px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 btn-press">
+                                <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i>
                                 <span>Agregar Manual</span>
                             </button>
                         </div>
                     </div>
                 ` : `
-                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-sm mt-4">
-                        <h3 class="font-bold text-slate-800 mb-1">Sin resultados en esta pestaña</h3>
-                        <p class="text-xs text-slate-500">Prueba con otro filtro de estado o borra la búsqueda.</p>
+                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 card-elevated mt-4 space-y-2">
+                        <h3 class="font-bold text-slate-800">Sin resultados para este filtro</h3>
+                        <p class="text-xs text-slate-500">Prueba cambiando el responsable en la barra superior, el estado o borrando la búsqueda.</p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -1233,27 +1682,29 @@ function doPost(e) {
                 const rLinks = extractAllUrls(item.reqLink);
 
                 return `
-                <article class="bg-white rounded-2xl shadow-sm border ${isSelected ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200'} border-l-4 ${st.cardBorder} overflow-hidden transition">
-                    <!-- Cabecera: Checkbox Selección, Unidad Productiva, Beneficiario, Comuna y Borrar 1 -->
-                    <div class="px-3.5 pt-3 pb-2 bg-slate-50/80 border-b border-slate-100 flex items-start justify-between gap-2">
+                <article class="bg-white rounded-2xl card-elevated border ${isSelected ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200/90'} border-l-4 ${st.cardBorder} overflow-hidden">
+                    <!-- Cabecera: Checkbox Selección, Ruta #, Unidad Productiva, Beneficiario y Borrar 1 -->
+                    <div class="px-3.5 pt-3 pb-2.5 bg-slate-50/90 border-b border-slate-100 flex items-start justify-between gap-2">
                         <div class="flex items-start gap-2.5 min-w-0">
                             <input type="checkbox" ${isSelected ? "checked" : ""} onchange="toggleSelectItem('${item.id}')"
                                 class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
                                 title="Seleccionar para borrar en lote">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                                    <span class="bg-slate-900 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">#${item.routeOrder || 1}</span>
                                     ${item.unit ? `<span class="text-xs font-extrabold text-slate-900">${item.unit}</span>` : ""}
                                     ${item.zone ? `<span class="bg-slate-200/80 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-md">${item.zone}</span>` : ""}
+                                    ${item.manager ? `<span class="bg-amber-100 text-amber-900 border border-amber-300/80 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">👤 ${item.manager}</span>` : ""}
                                 </div>
-                                ${item.beneficiary ? `<p class="text-[11px] text-slate-500 truncate">Beneficiario: <b class="text-slate-700">${item.beneficiary}</b> ${item.docNumber ? `(${item.docNumber})` : ""}</p>` : ""}
+                                ${item.beneficiary ? `<p class="text-[11px] text-slate-500 truncate">Emprendedor: <b class="text-slate-700">${item.beneficiary}</b> ${item.docNumber ? `(${item.docNumber})` : ""}</p>` : ""}
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="openItemModal('${item.id}')" class="px-2.5 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-xl text-[11px] font-bold flex items-center gap-1 shadow-xs">
+                            <button onclick="openItemModal('${item.id}')" class="px-2.5 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-xl text-[11px] font-bold flex items-center gap-1 btn-press">
                                 <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                <span>Soportes / Editar</span>
+                                <span>Editar</span>
                             </button>
-                            <button onclick="requestDeleteSingle('${item.id}')" class="p-1.5 bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition shadow-xs" title="Borrar esta compra">
+                            <button onclick="requestDeleteSingle('${item.id}')" class="p-1.5 bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl btn-press" title="Borrar esta compra">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
@@ -1267,15 +1718,16 @@ function doPost(e) {
                                 ${item.supplier}
                             </span>
                             <button onclick="openItemModal('${item.id}')" class="text-right">
-                                <span class="font-extrabold text-base ${Number(item.price) > 0 ? 'text-slate-900' : 'text-rose-600 underline'}">
+                                <span class="font-extrabold text-base block leading-tight ${Number(item.price) > 0 ? 'text-slate-900' : 'text-rose-600 underline'}">
                                     ${Number(item.price) > 0 ? formatCOP(item.price) : 'Poner Valor $'}
                                 </span>
+                                ${Number(item.budget) > 0 ? `<span class="text-[10px] font-semibold text-slate-400 block">Presup: ${formatCOP(item.budget)}</span>` : ""}
                             </button>
                         </div>
 
                         <p class="font-semibold text-sm text-slate-800 leading-snug mb-2.5">${item.product}</p>
 
-                        <!-- LINKS DIRECTOS DE DRIVE DEL EXCEL (TODOS LOS ARCHIVOS ADJUNTOS) -->
+                        <!-- LINKS DIRECTOS DE DRIVE DEL EXCEL -->
                         ${(qLinks.length > 0 || rLinks.length > 0) ? `
                         <div class="flex flex-wrap gap-1.5 mb-2.5">
                             ${qLinks.map((u, idx) => `
@@ -1291,7 +1743,7 @@ function doPost(e) {
                         </div>` : ""}
 
                         ${item.notes ? `
-                        <div class="bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-1.5 text-[11px] text-slate-700 mb-2.5">
+                        <div class="bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-1.5 text-[11px] text-slate-700 mb-2.5">
                             ${item.notes}
                         </div>` : ""}
 
@@ -1300,28 +1752,33 @@ function doPost(e) {
                             ${DOC_TYPES.map(d => renderDocPill(item.id, d.key, d.short, !!docs[d.key])).join("")}
                         </div>
 
-                        <!-- ACCIONES DE CALLE: MAPS Y WHATSAPP PROVEEDOR / BENEFICIARIO -->
-                        <div class="grid grid-cols-2 gap-2 mb-3">
+                        <!-- ACCIONES DE CALLE: MAPS, WP PROVEEDOR Y WP EMPRENDEDOR -->
+                        <div class="grid grid-cols-3 gap-1.5 mb-3">
                             <a href="${mapUrl}" target="_blank" rel="noopener"
-                                class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl border border-blue-200 active:scale-95 transition">
-                                <i data-lucide="navigation" class="w-4 h-4"></i>
-                                <span>Ubicación Maps</span>
+                                class="flex items-center justify-center gap-1 py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] rounded-xl border border-blue-200 btn-press">
+                                <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Maps</span>
                             </a>
                             <button onclick="openSupplierWhatsApp('${item.id}')"
-                                class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs rounded-xl active:scale-95 transition">
-                                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                <span>${item.phone ? 'WP Proveedor' : (item.benPhone ? 'WP Beneficiario' : 'Agregar Tel.')}</span>
+                                class="flex items-center justify-center gap-1 py-2.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] rounded-xl btn-press">
+                                <i data-lucide="store" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>${item.phone ? 'WP Proveedor' : '+ Tel. Prov.'}</span>
+                            </button>
+                            <button onclick="openEntrepreneurWhatsApp('${item.id}')"
+                                class="flex items-center justify-center gap-1 py-2.5 px-2 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-[11px] rounded-xl btn-press">
+                                <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>${item.benPhone ? 'WP Emprend.' : '+ Tel. Emp.'}</span>
                             </button>
                         </div>
 
                         <!-- FLUJO CONTADORA (RUT + VALOR -> RETENCIÓN) Y PAGOS (RETENCIÓN + C. BANCARIA) -->
-                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/90 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${st.badgeBg}">
                                     ${st.label}
                                 </span>
                                 ${item.status < 5 ? `
-                                <button onclick="advanceStatus('${item.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg active:scale-95 transition shrink-0">
+                                <button onclick="advanceStatus('${item.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg btn-press shrink-0">
                                     ${st.nextAction}
                                 </button>` : `
                                 <span class="text-xs font-bold text-emerald-600 flex items-center gap-1">
@@ -1330,11 +1787,11 @@ function doPost(e) {
                             </div>
 
                             <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-slate-200/80">
-                                <button onclick="shareWithFiles('${item.id}', 'accountant')" class="py-2 px-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                                <button onclick="shareWithFiles('${item.id}', 'accountant')" class="py-2 px-2 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 btn-press">
                                     <i data-lucide="send" class="w-3.5 h-3.5"></i>
                                     <span>Contadora (RUT+Val)</span>
                                 </button>
-                                <button onclick="shareWithFiles('${item.id}', 'payments')" class="py-2 px-2 bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                                <button onclick="shareWithFiles('${item.id}', 'payments')" class="py-2 px-2 bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 btn-press">
                                     <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
                                     <span>Pagos (Ret+C.Banc)</span>
                                 </button>
@@ -1350,10 +1807,10 @@ function doPost(e) {
 
         function renderDocPill(itemId, docKey, label, isChecked) {
             const cls = isChecked 
-                ? "bg-emerald-600 text-white border-emerald-600 font-bold" 
-                : "bg-slate-50 text-slate-500 border-slate-200 font-medium";
+                ? "bg-emerald-600 text-white border-emerald-600 font-bold shadow-xs" 
+                : "bg-slate-50 text-slate-500 border-slate-200 font-medium hover:bg-slate-100";
             return `
-                <button onclick="toggleDoc('${itemId}', '${docKey}')" class="py-1.5 px-0.5 rounded-lg border text-[10px] text-center transition active:scale-95 ${cls}">
+                <button onclick="toggleDoc('${itemId}', '${docKey}')" class="py-1.5 px-0.5 rounded-lg border text-[10px] text-center btn-press ${cls}">
                     ${isChecked ? "✓" : "○"}${label}
                 </button>
             `;
@@ -1374,35 +1831,83 @@ function doPost(e) {
         function advanceStatus(itemId) {
             const idx = items.findIndex(i => i.id === itemId);
             if (idx === -1) return;
-            if (items[idx].status < 5) {
-                items[idx].status = Number(items[idx].status) + 1;
-                if (!items[idx].docs) items[idx].docs = {};
-                if (items[idx].status === 4) items[idx].docs.receipt = true;
-                if (items[idx].status === 5) items[idx].docs.invoice = true;
+            const current = items[idx];
+            if (current.status < 5) {
+                const nextSt = Number(current.status) + 1;
+                if (nextSt === 2 && Number(current.price) <= 0) {
+                    showToast("Aviso: recuerda diligenciar el valor de la cotización", "warn");
+                }
+                current.status = nextSt;
+                if (!current.docs) current.docs = {};
+                if (current.status === 4) current.docs.receipt = true;
+                if (current.status === 5) current.docs.invoice = true;
                 saveToStorage();
                 renderList();
-                showToast(`Avanzó a: ${STATUS_CONFIG[items[idx].status].short}`, "success");
+                showToast(`Avanzó a: ${STATUS_CONFIG[current.status].short}`, "success");
             }
         }
 
-        function openSupplierWhatsApp(itemId) {
+        async function openSupplierWhatsApp(itemId) {
             const item = items.find(i => i.id === itemId);
             if (!item) return;
 
-            if (item.phone) {
-                const phone = cleanPhoneCO(item.phone);
-                const msg = item.status === 4
-                    ? `Hola ${item.contact || ""}, envío comprobante de pago por ${formatCOP(item.price)} (${item.product}) para la unidad productiva *${item.unit}*. Por favor me ayudas con la Factura Electrónica. ¡Gracias!`
-                    : `Hola ${item.contact || ""}, te escribo por la cotización de: ${item.product} (${formatCOP(item.price)}).`;
-                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
-            } else if (item.benPhone) {
-                const phone = cleanPhoneCO(item.benPhone);
-                const msg = `Hola ${item.beneficiary || ""}, te saluda Joshua respecto a la compra de *${item.unit}* (${item.product}).`;
-                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
-            } else {
+            if (!item.phone) {
                 openItemModal(itemId);
-                showToast("Agrega el número de WhatsApp aquí");
+                showToast("Agrega el WhatsApp del proveedor aquí");
+                return;
             }
+
+            const phone = cleanPhoneCO(item.phone);
+            if (!phone) {
+                openItemModal(itemId);
+                showToast("Número de teléfono inválido, revísalo aquí");
+                return;
+            }
+
+            const msg = item.status >= 4
+                ? `Hola ${item.contact || ""}, envío comprobante de pago por ${formatCOP(item.price)} (${item.product}) para la unidad productiva *${item.unit}*. Por favor me ayudas con la Factura Electrónica. ¡Gracias!`
+                : `Hola ${item.contact || ""}, te escribo por la cotización de: ${item.product} (${formatCOP(item.price)}).`;
+
+            copyTextToClipboard(msg);
+
+            if (item.status >= 4) {
+                const fReceipt = await getFileFromVault(itemId, "receipt");
+                if (fReceipt && fReceipt.blob) {
+                    const fileObj = new File([fReceipt.blob], fReceipt.name, { type: fReceipt.type });
+                    if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+                        try {
+                            await navigator.share({ files: [fileObj], text: msg });
+                            return;
+                        } catch (err) {}
+                    } else {
+                        showToast("Abriendo WhatsApp: adjunta manualmente el comprobante guardado", "warn");
+                    }
+                }
+            }
+
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+        }
+
+        function openEntrepreneurWhatsApp(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (!item.benPhone) {
+                openItemModal(itemId);
+                showToast("Agrega el WhatsApp del emprendedor aquí");
+                return;
+            }
+
+            const phone = cleanPhoneCO(item.benPhone);
+            if (!phone) {
+                openItemModal(itemId);
+                showToast("Número del emprendedor inválido, revísalo aquí");
+                return;
+            }
+
+            const senderName = config.managerName ? config.managerName.charAt(0) + config.managerName.slice(1).toLowerCase() : "Joshua";
+            const msg = `Hola ${item.beneficiary || ""}, te saluda ${senderName} respecto a la compra de insumos para tu unidad productiva *${item.unit || ""}* (${item.product}).`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
         }
 
         async function shareWithFiles(itemId, target) {
@@ -1434,14 +1939,18 @@ function doPost(e) {
 
             copyTextToClipboard(text);
 
-            if (filesToShare.length > 0 && navigator.canShare && navigator.canShare({ files: filesToShare })) {
-                try {
-                    await navigator.share({
-                        files: filesToShare,
-                        text: text
-                    });
-                    return;
-                } catch (err) {}
+            if (filesToShare.length > 0) {
+                if (navigator.canShare && navigator.canShare({ files: filesToShare })) {
+                    try {
+                        await navigator.share({
+                            files: filesToShare,
+                            text: text
+                        });
+                        return;
+                    } catch (err) {}
+                } else {
+                    showToast("Este navegador no permite adjuntar archivos directo: súbelos manualmente en WhatsApp", "warn");
+                }
             }
 
             window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`, "_blank");
@@ -1463,6 +1972,7 @@ function doPost(e) {
             const modal = document.getElementById("item-modal");
             const form = document.getElementById("item-form");
             const delBtn = document.getElementById("btn-delete-item");
+            const budgetBadge = document.getElementById("item-budget-badge");
             form.reset();
 
             let activeId = itemId;
@@ -1479,6 +1989,8 @@ function doPost(e) {
                 document.getElementById("item-product").value = item.product || "";
                 document.getElementById("item-beneficiary").value = item.beneficiary || "";
                 document.getElementById("item-docNumber").value = item.docNumber || "";
+                document.getElementById("item-benPhone").value = item.benPhone || "";
+                document.getElementById("item-manager").value = item.manager || config.managerName || "JOSHUA";
                 document.getElementById("item-unit").value = item.unit || "";
                 document.getElementById("item-zone").value = item.zone || "";
                 document.getElementById("item-supplier").value = item.supplier || "";
@@ -1487,6 +1999,12 @@ function doPost(e) {
                 document.getElementById("item-contact").value = item.contact || "";
                 document.getElementById("item-phone").value = item.phone || "";
                 document.getElementById("item-notes").value = item.notes || "";
+                if (Number(item.budget) > 0) {
+                    budgetBadge.textContent = `Presupuesto: ${formatCOP(item.budget)}`;
+                    budgetBadge.classList.remove("hidden");
+                } else {
+                    budgetBadge.classList.add("hidden");
+                }
                 docsState = item.docs || {};
                 delBtn.classList.remove("hidden");
             } else {
@@ -1494,7 +2012,9 @@ function doPost(e) {
                 document.getElementById("modal-title").textContent = "Nueva Compra";
                 document.getElementById("modal-subtitle").textContent = "Registra los datos y adjunta fotos desde tu galería";
                 document.getElementById("item-id").value = activeId;
+                document.getElementById("item-manager").value = config.managerName || "JOSHUA";
                 document.getElementById("item-route").value = items.length + 1;
+                budgetBadge.classList.add("hidden");
                 delBtn.classList.add("hidden");
             }
 
@@ -1526,7 +2046,7 @@ function doPost(e) {
                             <button type="button" onclick="previewVaultFile('${itemId}', '${d.key}')" class="px-2 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-[10px] font-bold">
                                 Ver
                             </button>` : ""}
-                            <label class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold cursor-pointer active:scale-95 transition">
+                            <label class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold cursor-pointer btn-press">
                                 ${storedFile ? "Cambiar" : "+ Foto/PDF"}
                                 <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleVaultFileSelect(event, '${itemId}', '${d.key}')">
                             </label>
@@ -1588,6 +2108,8 @@ function doPost(e) {
                 product: document.getElementById("item-product").value.trim(),
                 beneficiary: document.getElementById("item-beneficiary").value.trim(),
                 docNumber: document.getElementById("item-docNumber").value.trim(),
+                benPhone: document.getElementById("item-benPhone").value.trim(),
+                manager: (document.getElementById("item-manager").value.trim() || config.managerName || "JOSHUA").toUpperCase(),
                 unit: document.getElementById("item-unit").value.trim(),
                 zone: document.getElementById("item-zone").value.trim(),
                 supplier: document.getElementById("item-supplier").value.trim(),
@@ -1615,6 +2137,107 @@ function doPost(e) {
         }
 
         // =========================================================================
+        // EXPORTACIÓN JSON / CSV DE RESPALDO
+        // =========================================================================
+        function exportBackupJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                config,
+                deletedIds: [...deletedIds],
+                items
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `respaldo_compras_pro_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Respaldo JSON descargado", "success");
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.items)) {
+                        items = data.items;
+                        if (Array.isArray(data.deletedIds)) deletedIds = new Set(data.deletedIds);
+                        if (data.config) {
+                            config = { ...DEFAULT_CONFIG, ...data.config };
+                            localStorage.setItem("compras_calle_config_v2", JSON.stringify(config));
+                        }
+                        selectedIds.clear();
+                        saveToStorage(false);
+                        renderList();
+                        closeModal("config-modal");
+                        showToast(`Se restauraron ${items.length} compras`, "success");
+                    } else {
+                        showToast("Archivo JSON inválido");
+                    }
+                } catch (err) {
+                    showToast("Error leyendo el respaldo JSON");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportReportCSV() {
+            if (items.length === 0) {
+                showToast("No hay compras cargadas para exportar");
+                return;
+            }
+            const headers = [
+                "Ruta", "Responsable", "Unidad Productiva", "Emprendedor", "Documento",
+                "Tel Emprendedor", "Comuna / Grupo", "Proveedor", "Tel Proveedor",
+                "Insumos / Equipos", "Presupuesto Asignado", "Valor Cotizacion", "Estado",
+                "RUT", "Cotizacion", "Retencion", "Cert Bancaria", "Comprobante", "Factura FE", "Notas"
+            ];
+            const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+            const csvRows = [headers.join(";")];
+
+            items.forEach(it => {
+                const d = it.docs || {};
+                const stLabel = (STATUS_CONFIG[it.status] || STATUS_CONFIG[1]).label;
+                csvRows.push([
+                    it.routeOrder || 1,
+                    it.manager || "",
+                    it.unit || "",
+                    it.beneficiary || "",
+                    it.docNumber || "",
+                    it.benPhone || "",
+                    it.zone || "",
+                    it.supplier || "",
+                    it.phone || "",
+                    it.product || "",
+                    it.budget || 0,
+                    it.price || 0,
+                    stLabel,
+                    d.rut ? "SI" : "NO",
+                    d.quote ? "SI" : "NO",
+                    d.retention ? "SI" : "NO",
+                    d.bank ? "SI" : "NO",
+                    d.receipt ? "SI" : "NO",
+                    d.invoice ? "SI" : "NO",
+                    it.notes || ""
+                ].map(esc).join(";"));
+            });
+
+            const bom = "\uFEFF";
+            const blob = new Blob([bom + csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `reporte_compras_${(activeManagerFilter || "TODOS").toLowerCase()}_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Reporte CSV descargado", "success");
+        }
+
+        // =========================================================================
         // MODALES DE CONFIGURACIÓN Y GOOGLE SHEET
         // =========================================================================
         function openConfigModal() {
@@ -1628,15 +2251,20 @@ function doPost(e) {
         function saveConfig() {
             config.accountantPhone = document.getElementById("cfg-accountant").value.trim() || "+57 317 7757687";
             config.paymentsPhone = document.getElementById("cfg-payments").value.trim() || "+57 324 2965602";
-            config.managerName = (document.getElementById("cfg-manager").value.trim() || "JOSHUA").toUpperCase();
+            config.managerName = document.getElementById("cfg-manager").value.trim().toUpperCase();
+            activeManagerFilter = config.managerName || "ALL";
             localStorage.setItem("compras_calle_config_v2", JSON.stringify(config));
+            populateManagerDropdown();
             closeModal("config-modal");
+            renderList();
             showToast("Configuración guardada", "success");
         }
 
         function openExcelModal() {
             document.getElementById("paste-excel-area").value = "";
-            document.getElementById("cfg-script-url").value = config.scriptUrl || "";
+            document.getElementById("cfg-script-url").value = config.scriptUrl || DEFAULT_SHEET_URL;
+            document.getElementById("cfg-sheet-name").value = config.sheetName || "Respuestas de formulario 1";
+            document.getElementById("cfg-modal-manager").value = config.managerName || "JOSHUA";
             switchExcelTab("gsheets");
             document.getElementById("excel-modal").classList.remove("hidden");
             lucide.createIcons();
@@ -1663,12 +2291,18 @@ function doPost(e) {
 
         function saveScriptUrl() {
             config.scriptUrl = document.getElementById("cfg-script-url").value.trim();
+            config.sheetName = document.getElementById("cfg-sheet-name").value.trim() || "Respuestas de formulario 1";
+            const modalMgr = document.getElementById("cfg-modal-manager").value.trim().toUpperCase();
+            config.managerName = modalMgr;
+            activeManagerFilter = modalMgr || "ALL";
             localStorage.setItem("compras_calle_config_v2", JSON.stringify(config));
             updateSyncButtonVisibility();
+            populateManagerDropdown();
             if (config.scriptUrl) {
+                closeModal("excel-modal");
                 syncFromGoogleSheet(true);
             } else {
-                showToast("URL desvinculada");
+                showToast("Enlace desvinculado");
             }
         }
 
